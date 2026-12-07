@@ -1,0 +1,2443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication Adherence Companion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<style>
+:root{--alabaster:#F8F7F4;--porcelain:#FFFFFF;--navy:#0B192C;--navy-2:#13263F;--gold:#B89452;--gold-soft:#E3CB98;--gold-ink:#6B4D17;--emerald:#146C43;--crimson:#B91C1C;--ink-2:#34425A;--line:rgba(11,25,44,.12);--line-strong:rgba(11,25,44,.22);--sh-1:0 1px 2px rgba(11,25,44,.05),0 6px 16px rgba(11,25,44,.05),0 28px 56px -16px rgba(11,25,44,.14);--sh-2:0 2px 4px rgba(11,25,44,.06),0 12px 28px rgba(11,25,44,.08),0 44px 80px -20px rgba(11,25,44,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--alabaster);color:var(--navy);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+em{font-style:italic}
+:focus-visible{outline:3px solid #0B192C;outline-offset:3px;box-shadow:0 0 0 7px #E3CB98}
+.dark :focus-visible{outline-color:#FFFFFF;box-shadow:0 0 0 7px rgba(227,203,152,.6)}
+.serif{font-family:'Playfair Display','Iowan Old Style',Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;background:var(--navy);color:#fff;padding:14px 22px;border-radius:999px;z-index:200;text-decoration:none;font-weight:600}
+.skip:focus{top:16px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic-sm{width:20px;height:20px}.ic-lg{width:32px;height:32px}.ic-xl{width:44px;height:44px}
+.muted{color:var(--ink-2)}
+.eyebrow{display:flex;align-items:center;gap:16px;padding:0;border:0!important;border-radius:0;background:none!important;color:var(--gold-ink);font-size:17px;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+.eyebrow::before{content:"";width:48px;height:1px;background:currentColor;opacity:.85;flex:none}
+.eyebrow .ic{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;border:1px solid transparent;font-size:18px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(0) scale(.975)!important}
+.btn-lg{min-height:64px;padding:0 38px;font-size:20px}
+.btn-block{width:100%}
+.btn-navy{background:var(--navy);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 10px 24px -10px rgba(11,25,44,.55)}
+.btn-navy:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--gold),0 16px 30px -10px rgba(11,25,44,.6)}
+.btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--navy)}
+.btn-ghost:hover{background:#fff;border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--sh-1)}
+.btn-light{background:#fff;color:var(--navy);box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+.btn-light:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--gold-soft),0 16px 30px -12px rgba(0,0,0,.55)}
+.btn-ghost-dark{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+.btn-ghost-dark:hover{border-color:var(--gold-soft);background:rgba(255,255,255,.08);transform:translateY(-2px)}
+.btn-ok{background:var(--emerald);color:#fff}
+.btn-sm{min-height:52px;padding:0 22px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;font-weight:600;font-size:18px;transition:background .2s,border-color .2s,transform .2s}
+.chip:hover{border-color:var(--gold);transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:32px;box-shadow:var(--sh-1);padding:36px}
+.card-flat{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:28px;padding:28px}
+.h2{font-size:clamp(30px,3.6vw,44px);line-height:1.12}
+.h3{font-size:26px;line-height:1.2}
+.pill-note{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:16px;font-weight:700}
+
+/* ---------- nav ---------- */
+.nav-wrap{position:sticky;top:0;z-index:60;padding:16px 24px 0}
+.nav{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 20px;border-radius:999px;background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(11,25,44,.1);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 12px 40px -14px rgba(11,25,44,.25)}
+.brand{display:flex;align-items:center;gap:12px;min-height:52px;text-align:left;border-radius:999px}
+.brand-mark{width:44px;height:44px;color:var(--navy)}
+.brand-img{width:44px;height:44px;object-fit:contain;border-radius:12px}
+.brand-name{font-size:20px;line-height:1.1;font-weight:600}
+.brand-name em{color:var(--gold-ink);font-weight:500}
+.nav-actions{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.nav-link{min-height:52px;padding:0 16px;border-radius:999px;font-weight:700;font-size:18px;color:var(--navy);background:none;border:0;cursor:pointer;transition:background .25s,color .25s}
+.nav-link:hover{background:rgba(184,148,82,.18)}
+.nav-ico{width:52px;height:52px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--navy);background:rgba(255,255,255,.55);transition:background .25s,transform .25s;flex:none}
+.nav-ico:hover{background:#fff;transform:translateY(-2px)}
+[data-theme="dark"] .nav-link,[data-theme="dark"] .nav-ico{color:#F4F0E6}
+[data-theme="dark"] .nav-ico{background:rgba(255,255,255,.06)}
+@media (max-width:1100px){.nav-link{display:none}}
+.who{display:flex;align-items:center;gap:12px;padding-right:4px}
+.who-name{font-weight:700;font-size:18px;line-height:1.2}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;letter-spacing:.02em}
+.badge-gold{background:#F6EEDC;color:var(--gold-ink);border:1px solid rgba(184,148,82,.6)}
+
+/* ---------- hero ---------- */
+.view{animation:viewIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{position:relative;max-width:1280px;margin:0 auto;padding:56px 24px 72px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:56px;align-items:center}
+.hero-copy,.hero-visual{min-width:0}
+.hero-copy{position:relative;z-index:1}
+.hero::before{content:"";position:absolute;left:-10%;top:-10%;width:70%;height:90%;background:radial-gradient(60% 60% at 30% 40%,rgba(227,203,152,.35),rgba(248,247,244,0) 70%);pointer-events:none;z-index:-1}
+.hero-h1{font-size:clamp(46px,6.2vw,84px);line-height:1.02;letter-spacing:-.025em;margin:26px 0 24px}
+.hero-h1 em{color:var(--gold-ink);font-weight:500}
+.lead{font-size:clamp(19px,1.6vw,22px);line-height:1.6;color:var(--ink-2);max-width:34em}
+.cta-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:36px}
+.trust-row{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.trust-row li{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink-2);font-size:17px}
+.trust-row .ic{color:var(--gold-ink)}
+
+/* ---------- 3D scene ---------- */
+.scene{position:relative;perspective:1500px;height:min(660px,120vw);--rx:0deg;--ry:0deg}
+.stage{position:absolute;inset:0;transform-style:preserve-3d;transform:scale(.9) rotateX(var(--rx)) rotateY(var(--ry));transform-origin:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.frame{position:absolute;left:6%;right:6%;top:3%;bottom:7%;border-radius:40px;overflow:hidden;background:#EADFC8;box-shadow:0 0 0 1px rgba(184,148,82,.55),var(--sh-2);transform:translateZ(0)}
+.frame .vid,.frame .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fb{position:absolute;inset:0;background:radial-gradient(120% 80% at 18% 0%,#FFF8E8 0%,#F3E7CF 38%,#DCC9A2 100%)}
+.fb-bands{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(120,95,55,.06) 0 2px,transparent 2px 16px);opacity:.8}
+.fb-beam{position:absolute;top:-20%;left:-30%;width:70%;height:150%;background:linear-gradient(100deg,rgba(255,252,240,0),rgba(255,250,230,.75) 50%,rgba(255,252,240,0));transform:rotate(14deg);filter:blur(10px);animation:beam 14s ease-in-out infinite alternate}
+.fb-beam.b2{left:18%;width:30%;opacity:.7;animation-duration:19s;animation-direction:alternate-reverse}
+@keyframes beam{from{transform:rotate(14deg) translateX(-6%)}to{transform:rotate(14deg) translateX(26%)}}
+.fb-shade{position:absolute;inset:0;background:radial-gradient(90% 70% at 100% 100%,rgba(11,25,44,.78),rgba(11,25,44,0) 62%),linear-gradient(to top,rgba(11,25,44,.5),rgba(11,25,44,0) 46%)}
+.scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(11,25,44,.55),rgba(11,25,44,0) 50%);pointer-events:none}
+.organiser{position:absolute;left:50%;top:8%;width:78%;height:30%;margin-left:-39%;transform-style:preserve-3d;transform:translateZ(70px) rotateX(56deg) rotateZ(-24deg)}
+.tray{position:absolute;inset:0;transform-style:preserve-3d;border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(246,239,224,.82));border:1px solid rgba(184,148,82,.7);box-shadow:0 40px 50px -10px rgba(11,25,44,.55),0 0 0 8px rgba(255,255,255,.35);padding:5% 4%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8%}
+.cell{position:relative;border-radius:14px;background:linear-gradient(180deg,#E9E1CF,#F8F4EA);box-shadow:inset 0 3px 8px rgba(11,25,44,.28),inset 0 -2px 0 rgba(255,255,255,.9);transform-style:preserve-3d}
+.cap{position:absolute;left:50%;top:50%;width:62%;height:30%;margin:-15% 0 0 -31%;border-radius:999px;background:linear-gradient(90deg,var(--navy) 0 50%,#D8BC82 50% 100%);box-shadow:0 8px 8px -2px rgba(11,25,44,.5),inset 0 2px 2px rgba(255,255,255,.5);transform:translateZ(14px) rotate(var(--cr,-30deg));animation:capf 6s ease-in-out infinite alternate;animation-delay:var(--cd,0s)}
+.cap.w{background:linear-gradient(90deg,#fff 0 50%,#EFE6D2 50% 100%)}
+.cap.g{background:linear-gradient(90deg,#D8BC82 0 50%,#B89452 50% 100%)}
+@keyframes capf{from{transform:translateZ(10px) rotate(var(--cr,-30deg))}to{transform:translateZ(26px) rotate(calc(var(--cr,-30deg) + 12deg))}}
+.fcap{position:absolute;width:74px;height:30px;border-radius:999px;background:linear-gradient(90deg,var(--navy) 0 50%,#D8BC82 50% 100%);box-shadow:0 22px 24px -10px rgba(11,25,44,.6),inset 0 2px 3px rgba(255,255,255,.55);animation:fl 7s ease-in-out infinite alternate}
+.fcap.f1{right:2%;top:12%;transform:translateZ(190px) rotate(32deg)}
+.fcap.f2{left:4%;top:16%;width:54px;height:22px;transform:translateZ(120px) rotate(-24deg);animation-delay:-3s;background:linear-gradient(90deg,#fff 0 50%,#E9DDBF 50% 100%)}
+.fcap.f3{right:10%;bottom:20%;width:58px;height:24px;transform:translateZ(150px) rotate(-12deg);animation-delay:-5s;background:linear-gradient(90deg,#D8BC82 0 50%,#B89452 50% 100%)}
+@keyframes fl{from{translate:0 -8px}to{translate:0 10px}}
+.glass{position:absolute;background:rgba(255,255,255,.9);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(184,148,82,.45),0 30px 60px -18px rgba(11,25,44,.6);color:var(--navy)}
+.dose-prev{left:0;bottom:2%;z-index:10;width:min(350px,86%);padding:22px 22px 20px;border-radius:28px;background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateZ(240px);display:grid;gap:10px}
+.dp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.slot-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.slot-badge .ic{color:var(--gold-ink)}
+.dp-line{font-size:18px;font-weight:700;line-height:1.35}
+.dp-sub{font-size:17px;color:var(--ink-2);margin-top:-4px}
+.sync{right:0;top:7%;padding:12px 20px;border-radius:999px;transform:translateZ(260px);display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px}
+.sdot{width:12px;height:12px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 5px rgba(20,108,67,.18);animation:pulse 2.4s ease-out infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,108,67,.45)}100%{box-shadow:0 0 0 12px rgba(20,108,67,0)}}
+.scene[data-calm="1"] *{animation-play-state:paused!important}
+.grain{position:absolute;inset:0;width:100%;height:100%;opacity:.07;mix-blend-mode:multiply;pointer-events:none}
+
+/* ---------- sections ---------- */
+.sec{max-width:1280px;margin:0 auto;padding:72px 24px}
+.sec-head{display:grid;gap:16px;max-width:760px;margin-bottom:48px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:24px;perspective:1400px}
+.feat{position:relative;padding:34px 32px 36px;border-radius:30px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s,border-color .5s;transform-style:preserve-3d}
+.feat:hover{transform:translateY(-8px) rotateX(3deg) rotateY(-3deg);box-shadow:var(--sh-2);border-color:rgba(184,148,82,.7)}
+.feat-ic{width:64px;height:64px;border-radius:50%;background:var(--navy);color:var(--gold-soft);display:grid;place-items:center;box-shadow:0 0 0 5px #F6EEDC,0 0 0 6px rgba(184,148,82,.7);margin-bottom:26px}
+.feat h3{font-size:25px;line-height:1.2;margin-bottom:12px}
+.feat p{color:var(--ink-2)}
+.feat-n{position:static;display:block;font-size:64px;color:var(--gold);line-height:1;margin-bottom:18px}
+.disc{display:flex;gap:18px;align-items:flex-start;padding:24px 28px;border-radius:24px;background:#F6EEDC;border:1px solid rgba(184,148,82,.65);color:#3A2A0A;font-size:18px}
+.disc .ic{color:var(--gold-ink);margin-top:3px}
+.band{max-width:1280px;margin:0 auto 32px;padding:0 24px}
+.band-in{position:relative;overflow:hidden;border-radius:44px;background:var(--navy);color:#fff;padding:clamp(40px,6vw,84px);display:grid;gap:28px;justify-items:start;box-shadow:var(--sh-2)}
+.band-in::before{content:"";position:absolute;right:-12%;top:-40%;width:60%;height:200%;background:radial-gradient(closest-side,rgba(227,203,152,.28),rgba(227,203,152,0));pointer-events:none}
+.band-in h2{font-size:clamp(34px,4.6vw,60px);line-height:1.06;max-width:14em}
+.band-in h2 em{color:var(--gold-soft)}
+.band-in p{color:#E6EAF1;max-width:34em}
+.fb-sec{padding-top:40px}
+.fb-wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:28px 48px;align-items:start;padding:48px;border-radius:44px;background:var(--porcelain);border:1px solid var(--line);box-shadow:var(--sh-1);position:relative}
+.fb-wrap::after{content:"";position:absolute;inset:12px;border-radius:34px;border:1px solid rgba(184,148,82,.35);pointer-events:none}
+.fb-intro{display:grid;gap:16px;align-content:start}
+.fb-form{display:grid;gap:10px;align-content:start}
+.fb-lbl{font-size:18px;font-weight:700;margin-top:6px}
+.fb-in{width:100%;min-height:56px;padding:14px 18px;border-radius:18px;border:1.5px solid var(--line-strong);background:var(--alabaster);color:inherit;font:inherit;font-size:19px;resize:none}
+.fb-in:focus{outline:3px solid var(--navy);outline-offset:2px}
+.fb-rate{display:flex;gap:6px}
+.fb-star{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.fb-star svg{width:42px;height:42px;fill:rgba(184,148,82,.18);stroke:var(--gold);stroke-width:2.4;stroke-linejoin:round;transition:fill .2s}
+.fb-star.on svg{fill:var(--gold)}
+.fb-star:hover{transform:translateY(-4px) scale(1.1)}
+.fb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.fb-notes{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
+.fb-empty{color:var(--ink-2);font-size:19px}
+.fb-empty b{display:block;font-size:26px;color:var(--navy);font-weight:500}
+.fb-note{margin:0;padding:22px 24px;border-radius:22px;border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--alabaster);animation:fbIn .6s cubic-bezier(.2,.8,.2,1) both}
+.fb-note blockquote{margin:0;font-size:19px;line-height:1.45}
+.fb-note figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:17px}
+.fb-rs{display:inline-flex;gap:2px}.fb-rs svg{width:20px;height:20px;fill:var(--gold)}
+@keyframes fbIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (max-width:900px){.fb-wrap{grid-template-columns:1fr;padding:30px 22px}}
+[data-theme="dark"] .fb-empty b{color:#F4F0E6}
+.foot{max-width:1280px;margin:0 auto;padding:40px 24px 56px;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center;color:var(--ink-2);font-size:17px}
+
+/* ---------- auth ---------- */
+.auth{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;max-width:1360px;margin:0 auto;padding:24px;min-height:860px}
+.auth-panel{position:relative;overflow:hidden;border-radius:40px;background:var(--navy);color:#fff;padding:clamp(32px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:36px;box-shadow:var(--sh-2);--ax:0px;--ay:0px}
+.ap-motif{position:absolute;inset:-10%;width:120%;height:120%;opacity:.55;transform:translate(var(--ax),var(--ay));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ap-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.ap-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
+.caustic{position:absolute;border-radius:50%;filter:blur(46px);background:radial-gradient(closest-side,rgba(227,203,152,.55),rgba(184,148,82,0));animation:caus 16s ease-in-out infinite alternate}
+.caustic.c1{width:70%;height:50%;left:-15%;top:6%}
+.caustic.c2{width:60%;height:44%;right:-20%;top:40%;animation-duration:21s;animation-direction:alternate-reverse;opacity:.8}
+.caustic.c3{width:44%;height:30%;left:20%;bottom:-8%;animation-duration:13s;opacity:.7}
+@keyframes caus{from{transform:translate(-6%,-4%) scale(1)}to{transform:translate(12%,10%) scale(1.18)}}
+.ap-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,25,44,.78),rgba(11,25,44,.55) 45%,rgba(11,25,44,.9))}
+.ap-in{position:relative;display:grid;gap:22px}
+.ap-top{position:relative;display:flex;align-items:center;gap:12px}
+.ap-top .brand-mark{color:#fff}
+.ap-h{font-size:clamp(32px,3.4vw,48px);line-height:1.1;color:#fff}
+.ap-h em{color:var(--gold-soft)}
+.ap-list{display:grid;gap:14px}
+.ap-list li{display:flex;gap:14px;align-items:flex-start;color:#EEF1F6;font-size:18px}
+.ap-list .ic{color:var(--gold-soft);margin-top:2px}
+.ap-note{position:relative;border-top:1px solid rgba(227,203,152,.5);padding-top:20px;color:#E6EAF1;font-size:17px;display:flex;gap:12px}
+.ap-note .ic{color:var(--gold-soft);margin-top:2px}
+.auth-wrap{display:grid;align-content:center;justify-items:center;padding:16px 0}
+.auth-card{width:min(100%,600px);background:#fff;border:1px solid var(--line);border-radius:36px;box-shadow:var(--sh-1);padding:clamp(28px,4vw,48px);display:grid;gap:22px}
+.auth-card h1{font-size:clamp(32px,3.2vw,42px);line-height:1.1}
+.field{display:grid;gap:10px}
+.lbl{font-weight:700;font-size:18px}
+.inp{width:100%;min-height:56px;padding:0 20px;border-radius:18px;border:1.5px solid var(--line-strong);background:#fff;font-size:18px;transition:border-color .2s,box-shadow .2s}
+.inp:hover{border-color:var(--navy)}
+.inp-wrap{position:relative;display:flex;align-items:center;gap:8px}
+.inp-wrap .inp{padding-right:20px}
+.showpw{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line-strong);font-weight:700;font-size:17px;white-space:nowrap;background:#fff;transition:border-color .2s,background .2s}
+.showpw:hover{border-color:var(--gold);background:#FBF8F1}
+.err{display:flex;gap:10px;align-items:flex-start;color:#7F1D1D;font-weight:600;font-size:18px;background:#FDECEC;border-radius:14px;padding:10px 14px;border:1px solid rgba(185,28,28,.35)}
+.err .ic{color:var(--crimson);margin-top:2px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.role-card{display:grid;gap:8px;justify-items:start;text-align:left;padding:20px;border-radius:24px;border:1.5px solid var(--line-strong);background:#fff;min-height:132px;transition:border-color .25s,box-shadow .25s,transform .25s,background .25s}
+.role-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.role-card[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy),0 0 0 6px rgba(184,148,82,.5);background:#FBF8F1}
+.role-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold-soft)}
+.role-card strong{font-size:19px;line-height:1.2}
+.role-card span.rs{font-size:16px;color:var(--ink-2);line-height:1.35}
+.chk-row{display:flex;align-items:center;gap:16px;min-height:56px;text-align:left}
+.chk{width:36px;height:36px;border-radius:11px;border:2px solid var(--navy);background:#fff;display:grid;place-items:center;flex:none;color:#fff;transition:background .2s}
+.chk .ic{opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s}
+.chk-row[aria-checked="true"] .chk{background:var(--navy)}
+.chk-row[aria-checked="true"] .chk .ic{opacity:1;transform:none}
+.demo-strip{display:grid;gap:12px;margin-top:6px;padding:18px 20px;border-radius:24px;background:#F6EEDC;border:1px dashed rgba(184,148,82,.9)}
+.demo-strip .row{display:flex;flex-wrap:wrap;gap:12px}
+.demo-t{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:16px;color:var(--gold-ink)}
+.link-btn{font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--gold);text-decoration-thickness:2px;min-height:44px;padding:0 4px;border-radius:8px}
+.code-box{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 26px;border-radius:26px;background:var(--navy);color:#fff;box-shadow:0 0 0 1px var(--gold),var(--sh-1)}
+.code-big{font-size:clamp(34px,4vw,46px);letter-spacing:.08em;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
+
+/* ---------- dashboards ---------- */
+.dash{max-width:1280px;margin:0 auto;padding:32px 24px 56px;display:grid;gap:28px}
+.dash-head{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end}
+.dash-head h1{font-size:clamp(36px,4.6vw,60px);line-height:1.05;margin-top:14px}
+.pair{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 18px 16px 26px;border-radius:999px;background:var(--navy);color:#fff;box-shadow:0 0 0 1px var(--gold),var(--sh-1)}
+.pair small{display:block;font-size:16px;color:#E3CB98;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pair b{font-size:30px;letter-spacing:.07em;font-variant-numeric:tabular-nums;line-height:1.1}
+.warn{display:flex;gap:18px;align-items:flex-start;padding:22px 26px;border-radius:26px;border:1.5px solid;font-size:18px}
+.warn .ic{margin-top:3px}
+.warn-title{font-weight:800;font-size:20px;margin-bottom:4px}
+.w-high{background:#FDECEC;border-color:var(--crimson);color:#5F0F0F}
+.w-high .ic{color:var(--crimson)}
+.w-caution{background:#FFF4DB;border-color:#B7791F;color:#4A2F00}
+.w-caution .ic{color:#8A5A00}
+.w-info{background:#EEF2F8;border-color:#5A6B85;color:#1A2740}
+.w-alert{background:var(--crimson);border-color:#7F1111;color:#fff;box-shadow:0 18px 40px -16px rgba(185,28,28,.7);animation:alertIn .6s cubic-bezier(.2,.8,.2,1) both}
+.w-alert .ic{color:#fff}
+.w-alert .btn{background:#fff;color:#7F1111}
+@keyframes alertIn{from{opacity:0;transform:translateY(-14px) scale(.985)}to{opacity:1;transform:none}}
+.next{position:relative;overflow:hidden;border-radius:36px;background:var(--navy);color:#fff;padding:clamp(28px,4vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:28px;align-items:center;box-shadow:0 0 0 1px rgba(184,148,82,.6),var(--sh-2)}
+.next::before{content:"";position:absolute;right:-10%;top:-40%;width:55%;height:180%;background:radial-gradient(closest-side,rgba(227,203,152,.25),rgba(227,203,152,0));pointer-events:none}
+.next>*{position:relative}
+.next-time{font-size:clamp(46px,6vw,78px);line-height:1;font-weight:500}
+.next-meds{display:grid;gap:8px;margin-top:14px}
+.next-meds li{font-size:20px;font-weight:600}
+.next-meds span{color:#E3CB98;font-weight:500;font-size:18px;margin-left:8px}
+.next-act{display:grid;gap:14px;justify-items:stretch}
+.take{min-height:84px;font-size:24px;border-radius:26px;background:#fff;color:var(--navy);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 0 0 2px var(--gold),0 20px 40px -18px rgba(0,0,0,.6);transition:transform .25s,box-shadow .25s}
+.take:hover{transform:translateY(-3px);box-shadow:0 0 0 3px var(--gold-soft),0 26px 46px -18px rgba(0,0,0,.7)}
+.take:active{transform:scale(.98)}
+.take .ic{width:34px;height:34px;color:var(--emerald)}
+.lang{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lang .chip{min-height:52px;padding:0 18px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px}
+.slot{display:grid;gap:18px;align-content:start;padding:28px;border-radius:30px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);transition:transform .35s,box-shadow .35s}
+.slot:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}
+.slot-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.slot-name{display:flex;align-items:center;gap:14px}
+.sun{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#F6EEDC;color:var(--gold-ink);border:1px solid rgba(184,148,82,.7)}
+.sun.moon{background:var(--navy);color:var(--gold-soft);border-color:var(--navy)}
+.sun .ic{width:34px;height:34px}
+.slot h3{font-size:28px;line-height:1.1}
+.slot-time{font-size:18px;color:var(--ink-2);font-weight:600}
+.st{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-weight:800;font-size:17px;border:1.5px solid}
+.st-ok{background:#E3F4EB;color:#0B4A2D;border-color:var(--emerald)}
+.st-bad{background:#FDECEC;color:#7F1111;border-color:var(--crimson)}
+.st-due{background:var(--navy);color:#fff;border-color:var(--navy)}
+.st-up{background:#fff;color:var(--ink-2);border-color:var(--line-strong)}
+.st-na{background:#F1EFEA;color:var(--ink-2);border-color:var(--line)}
+.dose-list{display:grid;gap:10px}
+.dose-list li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);font-weight:700}
+.dose-list li span{font-weight:500;color:var(--ink-2)}
+.slot-acts{display:grid;gap:12px}
+.take-sm{min-height:64px;border-radius:20px;background:var(--navy);color:#fff;font-weight:800;font-size:20px;display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:transform .25s,box-shadow .25s}
+.take-sm:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--gold),0 16px 28px -12px rgba(11,25,44,.6)}
+.take-sm:active{transform:scale(.98)}
+.speak{min-height:56px;border-radius:20px;border:1.5px solid var(--line-strong);background:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:border-color .2s,background .2s}
+.speak:hover{border-color:var(--gold);background:#FBF8F1}
+.speak[aria-pressed="true"]{background:#F6EEDC;border-color:var(--gold-ink)}
+.speak-dark{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+.speak-dark:hover{background:rgba(255,255,255,.1);border-color:var(--gold-soft)}
+.speak-dark[aria-pressed="true"]{background:rgba(227,203,152,.2);border-color:var(--gold-soft)}
+.meds{display:grid;gap:14px}
+.med{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 24px;border-radius:24px;background:#fff;border:1px solid var(--line)}
+.med b{font-size:20px;display:block}
+.med .sub{color:var(--ink-2);font-size:17px}
+.tchips{display:flex;flex-wrap:wrap;gap:8px}
+.tchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#F6EEDC;border:1px solid rgba(184,148,82,.6);font-size:16px;font-weight:700;color:#4A3410}
+.tchip.off{background:#fff;border-color:var(--line);color:var(--ink-2);text-decoration:line-through;font-weight:500}
+.rm{min-height:52px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line-strong);font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:border-color .2s,color .2s,background .2s}
+.rm:hover{border-color:var(--crimson);color:#7F1111;background:#FDECEC}
+.sec-row{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.track-top{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-start;margin-bottom:28px}
+.big-pct{text-align:right}
+.big-pct .serif{font-size:clamp(54px,6vw,76px);line-height:1;font-weight:600}
+.big-pct span+span{font-size:20px;font-weight:700;margin-left:6px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,1.4vw,18px)}
+.day{display:grid;justify-items:center;gap:6px;text-align:center}
+.bar-col{width:100%;height:150px;border-radius:16px;background:#F4F1EA;display:flex;align-items:flex-end;overflow:hidden;border:1px solid var(--line)}
+.bar{width:100%;border-radius:14px 14px 0 0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bar-ok{background:linear-gradient(180deg,#1E8A59,var(--emerald))}
+.bar-warn{background:repeating-linear-gradient(135deg,#B91C1C 0 8px,#9B1515 8px 16px)}
+.bar-empty{background:transparent}
+.d-label{font-weight:800;font-size:18px;line-height:1.1}
+.d-sub{font-size:16px;color:var(--ink-2);line-height:1.1}
+.d-pct{font-size:18px;font-weight:700}
+.dots{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.dd{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid}
+.dd .ic{width:16px;height:16px;stroke-width:2.4}
+.dd-ok{background:#E3F4EB;color:#0B4A2D;border-color:var(--emerald)}
+.dd-bad{background:#FDECEC;color:#7F1111;border-color:var(--crimson)}
+.dd-wait{background:#fff;color:var(--ink-2);border-color:var(--line-strong)}
+.legend{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px;color:var(--ink-2);font-size:17px;align-items:center;justify-content:space-between}
+.legend .lg{display:flex;flex-wrap:wrap;gap:12px 22px}
+.legend span.k{display:inline-flex;align-items:center;gap:8px}
+.presenter{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:26px;border:1px dashed rgba(184,148,82,.9);background:rgba(246,238,220,.6)}
+.presenter .t{font-weight:800;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.channels{display:flex;flex-wrap:wrap;gap:10px}
+.split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+.phone{border-radius:48px;background:var(--navy);padding:14px;box-shadow:0 0 0 1px var(--gold),var(--sh-2);position:sticky;top:104px}
+.phone-in{border-radius:36px;background:var(--alabaster);padding:22px 18px;display:grid;gap:16px}
+.phone-in h3{font-size:24px}
+.mini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.mini b{display:block;font-size:19px;line-height:1.2}
+.mini small{font-size:16px;color:var(--ink-2)}
+.mini .take-sm{min-height:52px;padding:0 16px;font-size:17px;border-radius:16px}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(11,25,44,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fadeIn .3s both;overflow-y:auto}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:min(100%,640px);background:#fff;border-radius:36px;padding:clamp(28px,4vw,48px);display:grid;gap:22px;box-shadow:0 0 0 1px var(--gold),0 50px 100px -30px rgba(0,0,0,.7);animation:viewIn .45s cubic-bezier(.2,.8,.2,1) both}
+.modal h2{font-size:clamp(38px,5vw,54px);line-height:1.05}
+.modal p{font-size:22px;line-height:1.5;color:var(--ink-2)}
+.modal .btn{min-height:68px;font-size:21px}
+.sheet{width:min(100%,1080px);background:var(--alabaster);border-radius:40px;padding:clamp(22px,3.4vw,44px);display:grid;gap:24px;box-shadow:0 0 0 1px var(--gold),0 50px 100px -30px rgba(0,0,0,.7);animation:viewIn .45s cubic-bezier(.2,.8,.2,1) both;align-self:start;margin:24px 0}
+.sheet-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
+.sample{display:grid;gap:12px;text-align:left;padding:18px;border-radius:26px;background:#fff;border:1.5px solid var(--line);transition:transform .3s,border-color .3s,box-shadow .3s}
+.sample:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:var(--sh-1)}
+.paper{position:relative;border-radius:10px;background:#FFFEFA;border:1px solid #E6DEC9;padding:18px 18px 14px;min-height:190px;box-shadow:0 14px 24px -16px rgba(11,25,44,.5);font-family:'Caveat',cursive;font-size:23px;line-height:1.25;color:#1C2A56;overflow:hidden}
+.paper::after{content:"SAMPLE";position:absolute;right:-18px;top:18px;transform:rotate(24deg);border:2px solid rgba(184,148,82,.8);color:rgba(107,77,23,.8);padding:0 18px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:800;letter-spacing:.2em}
+.paper .hd{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:#5A6376;letter-spacing:.04em;border-bottom:1px solid #E6DEC9;padding-bottom:8px;margin-bottom:8px}
+.paper .rx{font-size:34px;line-height:1;color:#1C2A56}
+.paper p.l{font-size:23px}
+.upload{display:flex;align-items:center;gap:16px;padding:22px 24px;border-radius:26px;border:2px dashed rgba(184,148,82,.9);background:#FBF8F1;cursor:pointer;min-height:100px;transition:background .2s,border-color .2s}
+.upload:hover{background:#F6EEDC;border-color:var(--gold-ink)}
+.upload input{position:absolute;width:1px;height:1px;opacity:0}
+.upload:focus-within{outline:3px solid #0B192C;outline-offset:3px;box-shadow:0 0 0 7px #E3CB98}
+.reading{display:grid;gap:22px;justify-items:center;text-align:center;padding:40px 12px}
+.spin{width:78px;height:78px;border-radius:50%;border:5px solid #EADFC8;border-top-color:var(--navy);animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{display:grid;gap:10px;text-align:left}
+.steps li{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--ink-2)}
+.steps li.on{color:var(--navy)}
+.steps .ic{color:var(--emerald)}
+.hid{visibility:hidden}
+.review{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+.rrow{display:grid;gap:14px;padding:20px;border-radius:24px;background:#fff;border:1.5px solid var(--line)}
+.rrow.low{border-color:#B7791F;background:#FFFAEB}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg .chip{min-height:52px;padding:0 16px;font-size:17px}
+.low-note{display:flex;gap:10px;align-items:center;font-weight:700;color:#4A2F00;font-size:17px}
+.low-note .ic{color:#8A5A00}
+.toast{position:fixed;left:50%;bottom:28px;z-index:200;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:18px;box-shadow:0 0 0 1px var(--gold),0 24px 50px -16px rgba(0,0,0,.6);animation:toastIn .45s cubic-bezier(.2,.8,.2,1) both;max-width:calc(100vw - 32px)}
+.toast .ic{color:var(--gold-soft)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- theme toggle + dark mode ---------- */
+.mac-root{background:var(--alabaster);color:var(--navy);min-height:100vh}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line-strong);font-weight:700;font-size:17px;white-space:nowrap;background:transparent;transition:border-color .2s,background .2s,transform .2s}
+.theme-toggle:hover{border-color:var(--gold);transform:translateY(-1px)}
+@media (max-width:700px){.theme-toggle{padding:0;width:52px}.theme-toggle .tt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+
+.mac-root[data-theme="dark"]{color-scheme:dark;color:#F4F0E6;--alabaster:#0A1424;--porcelain:#101F36;--navy:#162B4D;--navy-2:#1D3860;--gold-ink:#E3CB98;--ink-2:#C6CFDD;--line:rgba(255,255,255,.14);--line-strong:rgba(255,255,255,.3);--sh-1:0 1px 2px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.35),0 30px 60px -20px rgba(0,0,0,.65);--sh-2:0 2px 4px rgba(0,0,0,.5),0 16px 34px rgba(0,0,0,.4),0 50px 90px -24px rgba(0,0,0,.7)}
+[data-theme="dark"] :focus-visible{outline-color:#FFFFFF;box-shadow:0 0 0 7px rgba(227,203,152,.75)}
+[data-theme="dark"] .upload:focus-within{outline-color:#FFFFFF;box-shadow:0 0 0 7px rgba(227,203,152,.75)}
+[data-theme="dark"] .view{background:transparent!important}
+[data-theme="dark"] .nav{background:rgba(16,31,54,.78)!important;border-color:rgba(255,255,255,.14);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 12px 40px -14px rgba(0,0,0,.7)}
+[data-theme="dark"] .brand-mark{color:#F4F0E6}
+[data-theme="dark"] .badge{background:#2A4A7C;border:1px solid rgba(227,203,152,.45)}
+[data-theme="dark"] .badge-gold{background:rgba(184,148,82,.2);color:#F0DFB5;border-color:rgba(227,203,152,.6)}
+[data-theme="dark"] .eyebrow{color:#E3CB98!important}
+[data-theme="dark"] .btn-navy{background:linear-gradient(180deg,#EBD6A4,#C9A55E);color:#0B192C;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 24px -10px rgba(0,0,0,.7)}
+[data-theme="dark"] .btn-navy:hover{box-shadow:0 0 0 2px rgba(227,203,152,.55),0 16px 30px -10px rgba(0,0,0,.7)}
+[data-theme="dark"] .btn-ghost{color:#F4F0E6}
+[data-theme="dark"] .btn-ghost:hover{background:rgba(255,255,255,.08)}
+[data-theme="dark"] .btn-ok{background:#1C8A59}
+[data-theme="dark"] .chip,[data-theme="dark"] .showpw,[data-theme="dark"] .speak{background:rgba(255,255,255,.05)}
+[data-theme="dark"] .chip[aria-pressed="true"]{background:#E3CB98;color:#0B192C;border-color:#E3CB98}
+[data-theme="dark"] .lang .chip[aria-pressed="true"]{background:#E3CB98!important;color:#0B192C!important;border-color:#E3CB98!important}
+[data-theme="dark"] .showpw:hover,[data-theme="dark"] .speak:hover{background:rgba(227,203,152,.12)}
+[data-theme="dark"] .speak[aria-pressed="true"]{background:rgba(227,203,152,.2);border-color:#E3CB98}
+[data-theme="dark"] .speak-dark{background:transparent}
+[data-theme="dark"] .card,[data-theme="dark"] .feat,[data-theme="dark"] .auth-card,[data-theme="dark"] .slot,[data-theme="dark"] .med,[data-theme="dark"] .modal,[data-theme="dark"] .sample,[data-theme="dark"] .rrow,[data-theme="dark"] .mini{background:var(--porcelain)}
+[data-theme="dark"] .card-flat{background:rgba(255,255,255,.04)}
+[data-theme="dark"] .feat-ic{box-shadow:0 0 0 5px rgba(184,148,82,.18),0 0 0 6px rgba(184,148,82,.7);color:#E3CB98}
+[data-theme="dark"] .feat-n{color:rgba(227,203,152,.4)}
+[data-theme="dark"] .disc,[data-theme="dark"] .presenter,[data-theme="dark"] .demo-strip{background:rgba(184,148,82,.12);color:#F1E3C0}
+[data-theme="dark"] .demo-strip p{color:#F1E3C0!important}
+[data-theme="dark"] .band-in{box-shadow:0 0 0 1px rgba(184,148,82,.5),var(--sh-2)}
+[data-theme="dark"] .inp{background:#0B1729;color:#F4F0E6}
+[data-theme="dark"] .inp::placeholder{color:#A3AFC3;opacity:1}
+[data-theme="dark"] .inp:hover{border-color:#E3CB98}
+[data-theme="dark"] .err{background:rgba(185,28,28,.2);color:#FFD6D6;border-color:rgba(255,120,120,.5)}
+[data-theme="dark"] .err .ic{color:#FF9A9A}
+[data-theme="dark"] .role-card{background:rgba(255,255,255,.04)}
+[data-theme="dark"] .role-card[aria-pressed="true"]{background:rgba(227,203,152,.14);border-color:#E3CB98;box-shadow:0 0 0 2px #E3CB98,0 0 0 6px rgba(184,148,82,.35)}
+[data-theme="dark"] .role-ic{background:#2A4A7C}
+[data-theme="dark"] .chk{background:#0B1729;border-color:#E3CB98}
+[data-theme="dark"] .chk-row[aria-checked="true"] .chk{background:#E3CB98;color:#0B192C}
+[data-theme="dark"] .w-high{background:rgba(185,28,28,.18);border-color:#EF6B6B;color:#FFE0E0}
+[data-theme="dark"] .w-high .ic{color:#FF9A9A}
+[data-theme="dark"] .w-caution{background:rgba(183,121,31,.2);border-color:#D9A441;color:#FFEBC2}
+[data-theme="dark"] .w-caution .ic{color:#F2C265}
+[data-theme="dark"] .w-info{background:rgba(120,140,175,.18);border-color:#8499B8;color:#E4ECF8}
+[data-theme="dark"] .st-ok,[data-theme="dark"] .dd-ok{background:rgba(31,160,103,.2);color:#B5F2D3;border-color:#3FBF83}
+[data-theme="dark"] .st-bad,[data-theme="dark"] .dd-bad{background:rgba(185,28,28,.24);color:#FFD6D6;border-color:#EF6B6B}
+[data-theme="dark"] .st-due{background:#E3CB98;color:#0B192C;border-color:#E3CB98}
+[data-theme="dark"] .st-up,[data-theme="dark"] .dd-wait{background:rgba(255,255,255,.05);color:#C6CFDD}
+[data-theme="dark"] .st-na{background:rgba(255,255,255,.05)}
+[data-theme="dark"] .sun{background:rgba(184,148,82,.18)}
+[data-theme="dark"] .sun.moon{background:#2A4A7C;color:#E3CB98;border-color:rgba(227,203,152,.5)}
+[data-theme="dark"] .take-sm{background:linear-gradient(180deg,#EBD6A4,#C9A55E);color:#0B192C}
+[data-theme="dark"] .take-sm:hover{box-shadow:0 0 0 2px rgba(227,203,152,.55),0 16px 28px -12px rgba(0,0,0,.7)}
+[data-theme="dark"] .tchip{background:rgba(184,148,82,.18);color:#F1E3C0;border-color:rgba(227,203,152,.5)}
+[data-theme="dark"] .tchip.off{background:rgba(255,255,255,.04);color:#A3AFC3;border-color:var(--line)}
+[data-theme="dark"] .rm:hover{background:rgba(185,28,28,.2);color:#FFD6D6;border-color:#EF6B6B}
+[data-theme="dark"] .bar-col{background:rgba(255,255,255,.05)}
+[data-theme="dark"] .bar-ok{background:linear-gradient(180deg,#34B67D,#1C8A59)}
+[data-theme="dark"] .bar-warn{background:repeating-linear-gradient(135deg,#E04848 0 8px,#B91C1C 8px 16px)}
+[data-theme="dark"] .phone-in{color:#F4F0E6!important}
+[data-theme="dark"] .upload{background:rgba(255,255,255,.04)}
+[data-theme="dark"] .upload:hover{background:rgba(227,203,152,.12);border-color:#E3CB98}
+[data-theme="dark"] .spin{border-color:rgba(255,255,255,.16);border-top-color:#E3CB98}
+[data-theme="dark"] .steps li.on{color:#F4F0E6}
+[data-theme="dark"] .rrow.low{background:rgba(183,121,31,.16);border-color:#D9A441}
+[data-theme="dark"] .low-note{color:#FFEBC2}
+[data-theme="dark"] .low-note .ic{color:#F2C265}
+[data-theme="dark"] .hero::before{background:radial-gradient(60% 60% at 30% 40%,rgba(184,148,82,.2),rgba(184,148,82,0) 70%)}
+[data-theme="dark"] .frame{background:#0F1C33}
+[data-theme="dark"] .fb{background:radial-gradient(120% 80% at 18% 0%,#34507F 0%,#18294A 45%,#0A1424 100%)}
+[data-theme="dark"] .fb-bands{background:repeating-linear-gradient(180deg,rgba(227,203,152,.06) 0 2px,transparent 2px 16px)}
+[data-theme="dark"] .fb-beam{background:linear-gradient(100deg,rgba(227,203,152,0),rgba(227,203,152,.28) 50%,rgba(227,203,152,0))}
+[data-theme="dark"] .tray{background:linear-gradient(145deg,rgba(52,80,127,.92),rgba(22,40,72,.9));border-color:rgba(227,203,152,.6);box-shadow:0 40px 50px -10px rgba(0,0,0,.7),0 0 0 8px rgba(255,255,255,.06)}
+[data-theme="dark"] .cell{background:linear-gradient(180deg,#09132A,#1A2E52);box-shadow:inset 0 3px 8px rgba(0,0,0,.6),inset 0 -2px 0 rgba(255,255,255,.08)}
+[data-theme="dark"] .cap{background:linear-gradient(90deg,#EFE4C8 0 50%,#B89452 50% 100%)}
+[data-theme="dark"] .cap.w{background:linear-gradient(90deg,#fff 0 50%,#E6DCC3 50% 100%)}
+[data-theme="dark"] .cap.g{background:linear-gradient(90deg,#D8BC82 0 50%,#B89452 50% 100%)}
+[data-theme="dark"] .fcap{background:linear-gradient(90deg,#EFE4C8 0 50%,#B89452 50% 100%)}
+[data-theme="dark"] .glass{background:rgba(14,27,49,.88);border-color:rgba(255,255,255,.16);box-shadow:0 0 0 1px rgba(184,148,82,.5),0 30px 60px -18px rgba(0,0,0,.8);color:#F4F0E6}
+[data-theme="dark"] .dp-sub{color:#C6CFDD}
+[data-theme="dark"] [data-theme="dark"] .sync .sdot{background:#3FBF83}
+[data-theme="dark"] .overlay{background:rgba(3,8,18,.7)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+.auth{grid-template-columns:1fr}
+.auth-panel{min-height:0}
+.ap-list{display:none}
+.split{grid-template-columns:1fr}
+.phone{position:relative;top:auto}
+.review{grid-template-columns:1fr}
+.med{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+.brand-name{display:none}
+.nav-wrap{padding:12px 12px 0}
+.who-name{display:none}
+.nav .btn{padding:0 18px}
+.nav-actions{gap:8px}
+.hero{padding-top:32px;gap:36px}
+.roles{grid-template-columns:1fr}
+.scene{height:560px}
+.dose-prev{width:92%}
+.days .d-sub{display:none}
+.dd{width:22px;height:22px}
+.dd .ic{width:12px;height:12px}
+.bar-col{height:110px}
+.pair{border-radius:32px}
+.card{padding:24px}
+}
+@media (min-width:701px) and (max-width:1440px){
+body{font-size:16px}
+.nav-wrap{padding:12px 20px 0}
+.nav{max-width:1180px}
+.brand-name{font-size:18px}
+.nav-link{font-size:16px}
+.hero{max-width:1180px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);padding:44px 24px 56px;gap:28px}
+.hero-h1{font-size:clamp(44px,5.4vw,62px);margin:20px 0 20px}
+.lead{font-size:18px}
+.cta-row{margin-top:28px}
+.trust-row{margin-top:30px;padding-top:22px}
+.trust-row li{font-size:16px}
+.scene{height:clamp(400px,38vw,480px)}
+.sec{max-width:1180px;padding:56px 24px}
+.sec-head{margin-bottom:36px}
+.h2{font-size:clamp(30px,3.2vw,40px)}
+.feat-grid{gap:20px}
+.feat{padding:28px 26px 30px}
+.band{max-width:1180px}
+.band-in{padding:clamp(36px,5vw,64px)}
+.dash{max-width:1180px;padding:24px 24px 48px}
+.dash-head h1{font-size:clamp(34px,4vw,52px)}
+.next{padding:clamp(26px,3.5vw,40px)}
+.next-time{font-size:clamp(44px,5.2vw,68px)}
+.slot{padding:24px}
+.slot h3{font-size:26px}
+.auth{max-width:1180px;min-height:760px}
+.auth-panel{padding:clamp(28px,3.5vw,48px)}
+.auth-card{padding:clamp(26px,3.5vw,40px)}
+.btn{min-height:52px;font-size:16px;padding:0 24px}
+.btn-lg{min-height:58px;font-size:18px;padding:0 32px}
+.chip{min-height:48px;font-size:16px}
+.card{padding:30px}
+.card-flat{padding:24px}
+}
+@media (max-width:700px){
+body{font-size:16px}
+.nav-wrap{padding:8px 8px 0}
+.nav{padding:8px 8px 8px 12px}
+.brand-mark,.brand-img{width:38px;height:38px}
+.nav-ico{width:42px;height:42px}
+.nav-actions{gap:4px}
+.nav .btn{min-height:46px;padding:0 10px;font-size:14px}
+.hero{padding:24px 16px 44px;gap:24px}
+.hero-h1{font-size:clamp(38px,11vw,48px);margin:16px 0 18px}
+.lead{font-size:17px}
+.eyebrow{gap:10px;font-size:14px}
+.eyebrow::before{width:32px}
+.cta-row{margin-top:24px;gap:10px}
+.btn-row{gap:10px}
+.btn{min-height:50px;font-size:16px;padding:0 20px}
+.btn-lg{min-height:54px;font-size:17px;padding:0 24px}
+.trust-row{gap:10px 16px;margin-top:28px;padding-top:20px}
+.trust-row li{font-size:15px}
+.scene{height:360px}
+.stage{transform-style:flat;transform:scale(.82) rotateX(var(--rx)) rotateY(var(--ry))}
+.dose-prev{left:0;padding:16px;width:100%;border-radius:22px;transform:scale(1.12);transform-origin:center}
+.dp-line{font-size:15px}
+.dp-sub,.slot-badge,.sync{font-size:14px}
+.sync{padding:8px 10px;right:5%;max-width:calc(100% - 24px);gap:8px;font-size:12px;transform:translateZ(80px)}
+.organiser{top:0;height:26%}
+.fcap{display:none}
+.fb-bands{display:none}
+.sec{padding:48px 16px}
+.sec-head{margin-bottom:28px}
+.h2{font-size:clamp(28px,8vw,34px)}
+.h3{font-size:22px}
+.feat-grid{gap:16px}
+.feat{padding:24px 22px;border-radius:24px}
+.feat-ic{width:56px;height:56px;margin-bottom:20px}
+.feat h3{font-size:22px}
+.feat-n{font-size:52px;margin-bottom:14px}
+.disc{font-size:16px;padding:18px 20px}
+.band{padding:0 16px}
+.band-in{border-radius:32px;padding:32px 22px;gap:20px}
+.band-in h2{font-size:clamp(30px,9vw,38px)}
+.fb-wrap{border-radius:32px;padding:24px 16px;gap:20px}
+.fb-in{min-height:50px;font-size:16px}
+.fb-star{width:48px;height:48px}
+.auth{padding:12px;min-height:auto}
+.auth-panel{border-radius:28px;padding:28px 20px;min-height:420px}
+.auth-card{border-radius:28px;padding:24px 18px;gap:18px}
+.auth-card h1{font-size:32px}
+.lbl,.inp{font-size:16px}
+.inp{min-height:52px}
+.role-card{padding:16px;min-height:118px}
+.dash{padding:20px 16px 40px;gap:20px}
+.dash-head h1{font-size:clamp(32px,9vw,40px)}
+.pair{border-radius:24px;padding:12px 14px}
+.pair b{font-size:24px}
+.next{border-radius:28px;padding:24px 18px}
+.next-time{font-size:clamp(42px,14vw,58px)}
+.next-meds li{font-size:18px}
+.next-meds span{font-size:16px}
+.take{min-height:64px;font-size:20px;border-radius:22px}
+.slots{gap:16px}
+.slot{padding:20px;border-radius:24px}
+.slot h3{font-size:24px}
+.slot-time{font-size:16px}
+.sun{width:52px;height:52px}
+.sun .ic{width:30px;height:30px}
+.take-sm{min-height:56px;font-size:18px}
+.speak{min-height:52px;font-size:16px}
+.med{padding:16px 18px}
+.med b{font-size:18px}
+.card{padding:20px;border-radius:24px}
+.card-flat{padding:18px;border-radius:22px}
+.track-top{margin-bottom:20px}
+.big-pct .serif{font-size:48px}
+.bar-col{height:100px}
+.d-label,.d-pct{font-size:16px}
+.d-sub{display:none}
+.modal{border-radius:28px;padding:24px 18px}
+.modal h2{font-size:32px}
+.modal p{font-size:18px}
+.sheet{border-radius:28px;padding:18px 14px}
+.toast{font-size:16px;padding:12px 18px}
+}
+@media (max-width:380px){
+.nav-ico,.theme-toggle{width:40px;height:40px}
+.nav .btn{padding:0 4px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</helmet>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="brand-mark" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="none" stroke="#B89452" stroke-width="1.5"></circle><g transform="rotate(-45 24 24)"><path d="M24 18H17a6 6 0 0 0 0 12h7Z" fill="currentColor"></path><path d="M24 18h7a6 6 0 0 1 0 12h-7Z" fill="#B89452"></path><path d="M24 18v12" stroke="#FFFFFF" stroke-width=".8" fill="none"></path></g><circle cx="24" cy="2.5" r="1.6" fill="#B89452"></circle></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></symbol>
+<symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 2v8M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"></path></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5ZM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20"></path></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7ZM8.5 8.5l7 7"></path></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10ZM9 12l2 2 4-4"></path></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0ZM12 9v4M12 17h.01"></path></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"></path></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3Z"></path></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"></path></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7ZM3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"></path></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"></path></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"></path></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M12 4v16"></path></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 17l.7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"></path></symbol>
+</defs>
+</svg>
+
+<div class="mac-root" data-theme="{{ theme.mode }}">
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" class="brand" onClick="{{ goHome }}" aria-label="Medication Adherence Companion, go to home">
+      <sc-if value="{{ a.logo }}" hint-placeholder-val="{{ false }}"><img class="brand-img" src="{{ a.logo }}" alt=""></sc-if>
+      <sc-if value="{{ a.noLogo }}" hint-placeholder-val="{{ true }}"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#brand-mark"></use></svg></sc-if>
+      <span class="brand-name serif">Medication Adherence <em>Companion</em></span>
+    </button>
+    <div class="nav-actions">
+      <button type="button" class="nav-link" onClick="{{ goAbout }}">About</button>
+      <button type="button" class="nav-link" onClick="{{ goFeedback }}">Feedback</button>
+      <a class="nav-ico" href="mailto:?subject=Feedback%20for%20Medication%20Adherence%20Companion" aria-label="Send us an email" title="Email us"><svg class="ic" aria-hidden="true"><use href="#i-mail"></use></svg></a>
+      <button type="button" class="theme-toggle" aria-pressed="{{ theme.isDark }}" onClick="{{ theme.toggle }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ theme.icon }}"></use></svg><span class="tt">{{ theme.label }}</span></button>
+      <sc-if value="{{ nav.loggedOut }}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="btn btn-ghost" onClick="{{ goLogin }}">Log In</button>
+        <button type="button" class="btn btn-navy" onClick="{{ goCreate }}">Create Account</button>
+      </sc-if>
+      <sc-if value="{{ nav.loggedIn }}" hint-placeholder-val="{{ false }}">
+        <div class="who">
+          <span class="who-name">{{ nav.name }}</span>
+          <span class="badge"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ nav.roleIcon }}"></use></svg>{{ nav.role }}</span>
+        </div>
+        <button type="button" class="btn btn-ghost" onClick="{{ requestLogout }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-logout"></use></svg>Log Out</button>
+      </sc-if>
+    </div>
+  </nav>
+</header>
+
+
+
+<!-- ============================ LOG OUT CONFIRMATION (patient) ============================ -->
+<sc-if value="{{ showLogout }}" hint-placeholder-val="{{ false }}">
+<div class="overlay" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lo-h">
+    <h2 id="lo-h" class="serif">Log out?</h2>
+    <p>You won't see dose reminders until you log back in.</p>
+    <div style="display:grid;gap:14px">
+      <button type="button" class="btn btn-navy btn-lg btn-block" onClick="{{ stayLoggedIn }}">Stay Logged In</button>
+      <button type="button" class="btn btn-ghost btn-lg btn-block" onClick="{{ confirmLogout }}">Yes, Log Out</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============================ PRESCRIPTION SCAN SHEET ============================ -->
+<sc-if value="{{ scan.isOpen }}" hint-placeholder-val="{{ false }}">
+<div class="overlay" role="presentation">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sc-h">
+    <div class="sheet-top">
+      <div>
+        <p class="eyebrow" style="margin-bottom:14px"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-scan"></use></svg>{{ scan.kicker }}</p>
+        <h2 id="sc-h" class="serif h2">{{ scan.title }}</h2>
+        <p class="lead" style="margin-top:8px">{{ scan.lead }}</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onClick="{{ scan.close }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-x"></use></svg>Close</button>
+    </div>
+
+    <sc-if value="{{ scan.stepChoose }}" hint-placeholder-val="{{ true }}">
+      <div class="samples">
+        <sc-for list="{{ scan.samples }}" as="sm" hint-placeholder-count="3">
+          <button type="button" class="sample" onClick="{{ sm.pick }}">
+            <div class="paper" aria-hidden="true"><p class="hd">{{ sm.header }}</p><p class="rx serif">℞</p><sc-for list="{{ sm.lines }}" as="ln" hint-placeholder-count="3"><p class="l">{{ ln.t }}</p></sc-for></div>
+            <strong style="font-size:20px">{{ sm.title }}</strong>
+            <span class="muted" style="font-size:17px">{{ sm.desc }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <label class="upload"><svg class="ic ic-xl" aria-hidden="true" style="color:var(--gold-ink)"><use href="#i-upload"></use></svg><span><strong style="font-size:20px;display:block">Upload a photo of a prescription</strong><span class="muted" style="font-size:17px">Choose a clear photo from your phone or computer.</span></span><input type="file" accept="image/*" onChange="{{ scan.onFile }}"></label>
+      <button type="button" class="chk-row" role="checkbox" aria-checked="{{ scan.slow }}" onClick="{{ scan.toggleSlow }}"><span class="chk"><svg class="ic ic-sm" aria-hidden="true" style="stroke-width:3"><use href="#i-check"></use></svg></span><span><strong>Demo: pretend the scanning service is slow</strong><br><span class="muted" style="font-size:17px">Shows the saved-copy fallback that protects a live presentation.</span></span></button>
+    </sc-if>
+
+    <sc-if value="{{ scan.stepReading }}" hint-placeholder-val="{{ false }}">
+      <div class="reading" role="status" aria-live="polite">
+        <div class="spin" aria-hidden="true"></div>
+        <p class="serif h3">{{ scan.readingTitle }}</p>
+        <ul class="steps">
+          <sc-for list="{{ scan.stages }}" as="st" hint-placeholder-count="3"><li class="{{ st.cls }}"><svg class="ic ic-sm {{ st.vis }}" aria-hidden="true"><use href="#i-check"></use></svg>{{ st.label }}</li></sc-for>
+        </ul>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ scan.stepReview }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ scan.note }}" hint-placeholder-val="{{ false }}"><div class="warn w-info" role="status"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-info"></use></svg><p>{{ scan.note }}</p></div></sc-if>
+      <div class="review">
+        <div>
+          <sc-if value="{{ scan.isPaper }}" hint-placeholder-val="{{ true }}"><div class="paper" aria-label="The prescription you chose"><p class="hd">{{ scan.paperHeader }}</p><p class="rx serif">℞</p><sc-for list="{{ scan.paperLines }}" as="pl" hint-placeholder-count="4"><p class="l">{{ pl.t }}</p></sc-for></div></sc-if>
+          <sc-if value="{{ scan.preview }}" hint-placeholder-val="{{ false }}"><img src="{{ scan.preview }}" alt="Your uploaded prescription" style="width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh-1);object-fit:contain;background:#fff"></sc-if>
+        </div>
+        <div style="display:grid;gap:16px">
+          <sc-for list="{{ scan.rows }}" as="r" hint-placeholder-count="3">
+            <div class="rrow {{ r.cls }}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <strong style="font-size:19px">Medicine {{ r.n }}</strong>
+                <sc-if value="{{ r.low }}" hint-placeholder-val="{{ false }}"><span class="low-note"><svg class="ic" aria-hidden="true"><use href="#i-alert"></use></svg>Hard to read. Please check this line.</span></sc-if>
+                <sc-if value="{{ r.good }}" hint-placeholder-val="{{ false }}"><span class="low-note" style="color:#0B4A2D"><svg class="ic" aria-hidden="true" style="color:var(--emerald)"><use href="#i-check"></use></svg>Read clearly</span></sc-if>
+              </div>
+              <div class="rgrid">
+                <div class="field"><label class="lbl" for="{{ r.idName }}">Medicine name</label><input id="{{ r.idName }}" class="inp" type="text" list="medlist" value="{{ r.name }}" onChange="{{ r.onName }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idStrength }}">Strength</label><input id="{{ r.idStrength }}" class="inp" type="text" value="{{ r.strength }}" onChange="{{ r.onStrength }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idTiming }}">Timing (like 1-0-1)</label><input id="{{ r.idTiming }}" class="inp" type="text" value="{{ r.timing }}" onChange="{{ r.onTiming }}"></div>
+              </div>
+              <div class="tchips" aria-live="polite">
+                <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="3"><span class="tchip {{ c.cls }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ c.icon }}"></use></svg>{{ c.label }}</span></sc-for>
+                <sc-if value="{{ r.badTiming }}" hint-placeholder-val="{{ false }}"><span class="tchip" style="background:#FFF4DB;border-color:#B7791F;color:#4A2F00">We could not understand this timing. Try 1-0-1.</span></sc-if>
+              </div>
+              <div class="seg" role="group" aria-label="Food">
+                <sc-for list="{{ r.foods }}" as="f" hint-placeholder-count="3"><button type="button" class="chip" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for>
+              </div>
+              <sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ r.err }}</p></sc-if>
+              <div><button type="button" class="rm" aria-label="{{ r.removeLabel }}" onClick="{{ r.remove }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-trash"></use></svg>Remove this line</button></div>
+            </div>
+          </sc-for>
+          <button type="button" class="btn btn-ghost" style="justify-self:start" onClick="{{ scan.addRow }}"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg>Add another medicine</button>
+          <sc-for list="{{ scan.warnings }}" as="w" hint-placeholder-count="1">
+            <div class="warn {{ w.cls }}" role="alert"><svg class="ic ic-lg" aria-hidden="true"><use href="{{ w.icon }}"></use></svg><div><p class="warn-title">{{ w.title }}</p><p>{{ w.msg }}</p></div></div>
+          </sc-for>
+          <sc-if value="{{ scan.formErr }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ scan.formErr }}</p></sc-if>
+          <div class="btn-row">
+            <button type="button" class="btn btn-navy btn-lg" onClick="{{ scan.save }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Confirm and Save</button>
+            <button type="button" class="btn btn-ghost btn-lg" onClick="{{ scan.back }}"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg>Go back</button>
+          </div>
+          <p class="muted" style="font-size:17px">Nothing is saved until you press Confirm and Save. This website supports adherence and does not replace medical advice.</p>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<datalist id="medlist">
+  <option value="Glycomet"></option><option value="Glyciphage"></option><option value="Metformin"></option><option value="Amlong"></option><option value="Amlodipine"></option><option value="Atorva"></option><option value="Atorvastatin"></option><option value="Warf"></option><option value="Warfarin"></option><option value="Ecosprin"></option><option value="Disprin"></option><option value="Clopitab"></option><option value="Brufen"></option><option value="Ibuprofen"></option><option value="Voveran"></option><option value="Dolo 650"></option><option value="Crocin"></option><option value="Telma"></option><option value="Losar"></option><option value="Pan 40"></option><option value="Thyronorm"></option><option value="Amaryl"></option>
+</datalist><main id="main">
+
+<!-- ============================ LANDING ============================ -->
+<sc-if value="{{ v.landing }}" hint-placeholder-val="{{ true }}">
+<div class="view" data-locked="true">
+  <section class="hero" aria-labelledby="hero-h" data-locked="true">
+    <div class="hero-copy">
+      <p class="eyebrow">Family care, quietly</p>
+      <h1 id="hero-h" class="serif hero-h1">Every dose, <em>gently remembered.</em></h1>
+      <p class="lead">A calm companion that reads the prescription, speaks each reminder aloud, and quietly tells family the moment a dose is missed.</p>
+      <ul class="trust-row">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-scan"></use></svg>Check every line before saving</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-volume"></use></svg>Spoken in four languages</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-bell"></use></svg>Caregiver told after 30 minutes</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <div class="scene" id="scene3d" data-calm="{{ motion.calm }}">
+        <div class="stage">
+          <div class="frame">
+            <sc-if value="{{ a.heroVideo }}" hint-placeholder-val="{{ false }}"><video id="heroVid" class="vid" src="{{ a.heroVideo }}" poster="{{ a.poster }}" autoplay="" loop="" muted="" playsinline=""></video></sc-if>
+            <sc-if value="{{ a.posterOnly }}" hint-placeholder-val="{{ false }}"><img class="poster" src="{{ a.poster }}" alt=""></sc-if>
+            <sc-if value="{{ a.heroFallback }}" hint-placeholder-val="{{ true }}">
+              <div class="fb"></div><div class="fb-bands"></div><div class="fb-beam"></div><div class="fb-beam b2"></div><div class="fb-shade"></div>
+              <svg class="grain" aria-hidden="true"><filter id="gr1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#gr1)"></rect></svg>
+            </sc-if>
+            <div class="scrim"></div>
+          </div>
+
+          <div class="organiser" role="img" aria-label="A glass weekly pill organiser">
+            <div class="tray">
+              <div class="cell"><span class="cap" style="--cr:-34deg"></span></div>
+              <div class="cell"><span class="cap w" style="--cr:20deg;--cd:-1s"></span></div>
+              <div class="cell"><span class="cap g" style="--cr:-12deg;--cd:-2s"></span></div>
+              <div class="cell"><span class="cap" style="--cr:40deg;--cd:-3s"></span></div>
+              <div class="cell"><span class="cap w" style="--cr:-26deg;--cd:-4s"></span></div>
+              <div class="cell"><span class="cap g" style="--cr:8deg;--cd:-5s"></span></div>
+              <div class="cell"><span class="cap" style="--cr:-44deg;--cd:-1.5s"></span></div>
+              <div class="cell"><span class="cap g" style="--cr:30deg;--cd:-2.5s"></span></div>
+              <div class="cell"><span class="cap" style="--cr:-18deg;--cd:-3.5s"></span></div>
+              <div class="cell"><span class="cap w" style="--cr:14deg;--cd:-4.5s"></span></div>
+              <div class="cell"><span class="cap" style="--cr:-38deg;--cd:-.5s"></span></div>
+              <div class="cell"><span class="cap g" style="--cr:24deg;--cd:-5.5s"></span></div>
+              <div class="cell"><span class="cap w" style="--cr:-8deg;--cd:-2.2s"></span></div>
+              <div class="cell"><span class="cap" style="--cr:36deg;--cd:-3.2s"></span></div>
+            </div>
+          </div>
+
+          
+          
+          <span class="fcap f1" aria-hidden="true"></span>
+          <span class="fcap f2" aria-hidden="true"></span>
+          <span class="fcap f3" aria-hidden="true"></span>
+
+          <div class="glass sync" role="status"><span class="sdot"></span><span>{{ hero.sync }}</span></div>
+
+          <div class="glass dose-prev">
+            <div class="dp-top">
+              <span class="slot-badge"><svg class="ic" aria-hidden="true"><use href="#i-sunrise"></use></svg>Morning dose</span>
+              <span class="badge {{ hero.badgeCls }}">{{ hero.badge }}</span>
+            </div>
+            <p class="dp-line">08:00 AM · Metformin 500mg · After Breakfast</p>
+            <p class="dp-sub">Tap the button the moment you have taken it.</p>
+            <button type="button" class="btn {{ hero.btnCls }} btn-block" aria-pressed="{{ hero.taken }}" onClick="{{ hero.toggle }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>{{ hero.btnLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="about" aria-labelledby="feat-h">
+    <div class="sec-head">
+      <p class="eyebrow">Five quiet promises</p>
+      <h2 id="feat-h" class="serif h2">Care that stays out of the way, until it matters.</h2>
+      <p class="lead">Built for patients who take several medicines a day, and the family who worry from a distance.</p>
+    </div>
+    <div class="feat-grid">
+      <article class="feat"><span class="feat-n serif" aria-hidden="true">01</span><h3 class="serif">Scan, then you decide</h3><p>Photograph a prescription and we read the medicine, strength and timing, including shorthand like 1-0-1. Every line comes to a review screen, so you correct any misread handwriting before anything is saved.</p></article>
+      <article class="feat"><span class="feat-n serif" aria-hidden="true">02</span><h3 class="serif">Speaks to you</h3><p>Large type, simple sun and moon times, and one unmistakable Mark as Taken button. A speaker reads each dose aloud in English, Hindi, Telugu or Tamil.</p></article>
+      <article class="feat"><span class="feat-n serif" aria-hidden="true">03</span><h3 class="serif">Warns in plain words</h3><p>Brand names are matched to their generic salts, so a blood thinner with ibuprofen, or one medicine sold under two names, is flagged straight away in red or amber.</p></article>
+      <article class="feat"><span class="feat-n serif" aria-hidden="true">04</span><h3 class="serif">Family in the loop</h3><p>Patients and caregivers see the same record. If a dose is still unmarked 30 minutes after its time, the caregiver is alerted at once.</p></article>
+      <article class="feat"><span class="feat-n serif" aria-hidden="true">05</span><h3 class="serif">A week at a glance</h3><p>A simple 7-day record of doses taken and missed, ready to show at the next doctor's visit.</p></article>
+    </div>
+    <div class="disc" style="margin-top:36px" role="note"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-info"></use></svg><p><strong>Please note:</strong> Medication Adherence Companion supports adherence. It does not replace advice from your doctor or pharmacist.</p></div>
+</section>
+
+  <section class="band" aria-labelledby="band-h">
+    <div class="band-in">
+      <p class="eyebrow" style="background:rgba(255,255,255,.08);color:#E3CB98;border-color:rgba(227,203,152,.6)">Begin in two minutes</p>
+      <h2 id="band-h" class="serif">Begin with <em>a single prescription.</em></h2>
+      <p>Create an account as a patient or a caregiver. Patients receive a pairing code so family can follow along.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-light btn-lg" onClick="{{ goCreate }}">Create Account<svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        <button type="button" class="btn btn-ghost-dark btn-lg" onClick="{{ goLogin }}">Log In</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec fb-sec" id="feedback" aria-labelledby="fb-h">
+    <div class="fb-wrap">
+      <div class="fb-intro">
+        <p class="eyebrow">Your feedback</p>
+        <h2 id="fb-h" class="serif h2">Tell us how it <em>feels.</em></h2>
+        <p class="lead">Was it easy to read and easy to tap? Leave a short note. It stays in this browser.</p>
+      </div>
+      <form class="fb-form" onSubmit="{{ fb.send }}">
+        <div class="fb-lbl" id="fb-rate-l">Your rating</div>
+        <div class="fb-rate" role="radiogroup" aria-labelledby="fb-rate-l">
+          <sc-for list="{{ fb.stars }}" as="s" hint-placeholder-count="5"><button type="button" class="fb-star {{ s.cls }}" role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.label }}" onClick="{{ s.pick }}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6.2 13.2 14.3 1.7-10.6 9.8 2.8 14.2L24 35.9 11.3 42.9l2.8-14.2L3.5 18.9l14.3-1.7z"></path></svg></button></sc-for>
+        </div>
+        <label class="fb-lbl" for="fb-name">Your name</label>
+        <input id="fb-name" class="fb-in" type="text" value="{{ fb.name }}" onChange="{{ fb.onName }}" maxlength="40" autocomplete="name" placeholder="For example, Savitri">
+        <label class="fb-lbl" for="fb-text">Your note</label>
+        <textarea id="fb-text" class="fb-in" rows="4" value="{{ fb.text }}" onChange="{{ fb.onText }}" maxlength="160" placeholder="What worked well, and what could be easier?"></textarea>
+        <div class="fb-row"><span class="muted" aria-live="polite">{{ fb.status }}</span><button type="submit" class="btn btn-navy btn-lg" disabled="{{ fb.disabled }}">Send Feedback</button></div>
+      </form>
+      <div class="fb-notes">
+        <sc-if value="{{ fb.empty }}" hint-placeholder-val="{{ true }}"><p class="fb-empty"><b class="serif">Be the first note.</b>Notes you send appear here.</p></sc-if>
+        <sc-for list="{{ fb.notes }}" as="n" hint-placeholder-count="2"><figure class="fb-note"><blockquote>{{ n.text }}</blockquote><figcaption><b>{{ n.name }}</b><span class="fb-rs" role="img" aria-label="Rated {{ n.rating }} of 5"><sc-for list="{{ n.stars }}" as="k" hint-placeholder-count="4"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6.2 13.2 14.3 1.7-10.6 9.8 2.8 14.2L24 35.9 11.3 42.9l2.8-14.2L3.5 18.9l14.3-1.7z"></path></svg></sc-for></span></figcaption></figure></sc-for>
+      </div>
+    </div>
+  </section>
+  <footer class="foot"><span>© Medication Adherence Companion</span><span>Supports adherence · Not a substitute for medical advice</span></footer>
+</div>
+</sc-if>
+
+<!-- ============================ AUTH (create / log in) ============================ -->
+<sc-if value="{{ v.auth }}" hint-placeholder-val="{{ false }}">
+<div class="auth view">
+  <aside class="auth-panel dark" id="authpanel" aria-label="About Medication Adherence Companion">
+    <sc-if value="{{ a.authVideo }}" hint-placeholder-val="{{ false }}"><video id="authVid" class="ap-vid" src="{{ a.authVideo }}" poster="{{ a.motif }}" autoplay="" loop="" muted="" playsinline=""></video></sc-if>
+    <sc-if value="{{ a.motifImg }}" hint-placeholder-val="{{ false }}"><img class="ap-img" src="{{ a.motif }}" alt=""></sc-if>
+    <sc-if value="{{ a.authFallback }}" hint-placeholder-val="{{ true }}">
+      <span class="caustic c1"></span><span class="caustic c2"></span><span class="caustic c3"></span>
+      <svg class="ap-motif" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="#B89452" stroke-width="1">
+        <circle cx="430" cy="170" r="70" opacity=".6"></circle><circle cx="430" cy="170" r="130" opacity=".5"></circle><circle cx="430" cy="170" r="200" opacity=".4"></circle><circle cx="430" cy="170" r="280" opacity=".3"></circle><circle cx="430" cy="170" r="370" opacity=".22"></circle>
+        <g transform="rotate(-38 160 430)"><rect x="60" y="400" width="200" height="60" rx="30" opacity=".6"></rect><path d="M160 400v60" opacity=".6"></path></g>
+        <g transform="rotate(24 420 470)"><rect x="350" y="450" width="140" height="42" rx="21" opacity=".45"></rect><path d="M420 450v42" opacity=".45"></path></g>
+        <path d="M0 520C120 470 220 560 340 520S520 450 600 490" opacity=".35"></path><path d="M0 548C120 498 220 588 340 548S520 478 600 518" opacity=".25"></path>
+      </svg>
+    </sc-if>
+    <div class="ap-scrim"></div>
+    <svg class="grain" aria-hidden="true" style="mix-blend-mode:screen;opacity:.05"><filter id="gr2"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#gr2)"></rect></svg>
+    <div class="ap-top">
+      <sc-if value="{{ a.logo }}" hint-placeholder-val="{{ false }}"><img class="brand-img" src="{{ a.logo }}" alt=""></sc-if>
+      <sc-if value="{{ a.noLogo }}" hint-placeholder-val="{{ true }}"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#brand-mark"></use></svg></sc-if>
+      <span class="serif" style="font-size:20px;color:#fff">Medication Adherence Companion</span>
+    </div>
+    <div class="ap-in">
+      <p class="eyebrow" style="background:rgba(255,255,255,.08);color:#E3CB98;border-color:rgba(227,203,152,.6);justify-self:start">Concierge care</p>
+      <h2 class="serif ap-h">{{ auth.titleA }} <em>{{ auth.titleB }}</em></h2>
+      <p style="color:#E6EAF1;font-size:19px;max-width:30em">{{ auth.lead }}</p>
+      <ul class="ap-list">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>Every scanned medicine is reviewed by you before it is saved.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>Doses are read aloud, in the language you prefer.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>Family sees a missed dose within 30 minutes.</span></li>
+      </ul>
+    </div>
+    <p class="ap-note"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><span>This website supports adherence and does not replace medical advice from your doctor or pharmacist.</span></p>
+  </aside>
+
+  <div class="auth-wrap">
+
+    <!-- Create Account -->
+    <sc-if value="{{ v.create }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ welcome.off }}" hint-placeholder-val="{{ true }}">
+    <form class="auth-card" onSubmit="{{ submitCreate }}" novalidate="">
+      <div>
+        <p class="eyebrow" style="margin-bottom:16px">New here</p>
+        <h1 class="serif">Create Account</h1>
+        <p class="muted" style="margin-top:8px">Tell us who you are. It takes about a minute.</p>
+      </div>
+      <div class="roles" role="group" aria-label="Who is this account for?">
+        <button type="button" class="role-card" aria-pressed="{{ cf.isPatient }}" onClick="{{ pickPatient }}">
+          <span class="role-ic"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></span>
+          <strong>I am a Patient</strong><span class="rs">I take medicines and want reminders.</span>
+        </button>
+        <button type="button" class="role-card" aria-pressed="{{ cf.isCaregiver }}" onClick="{{ pickCaregiver }}">
+          <span class="role-ic"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span>
+          <strong>I am a Caregiver</strong><span class="rs">I look after someone I love.</span>
+        </button>
+      </div>
+      <div class="field">
+        <label class="lbl" for="c-name">Full name</label>
+        <input id="c-name" class="inp" type="text" placeholder="For example, Meera Iyer" value="{{ cf.name }}" onChange="{{ onCName }}">
+        <sc-if value="{{ ce.name }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ ce.name }}</p></sc-if>
+      </div>
+      <div class="field">
+        <label class="lbl" for="c-contact">Email or Phone Number</label>
+        <input id="c-contact" class="inp" type="text" placeholder="name@example.com or 98XXXXXXXX" value="{{ cf.contact }}" onChange="{{ onCContact }}">
+        <sc-if value="{{ ce.contact }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ ce.contact }}</p></sc-if>
+      </div>
+      <div class="field">
+        <label class="lbl" for="c-pass">Password</label>
+        <div class="inp-wrap">
+          <input id="c-pass" class="inp" type="{{ cf.pwType }}" placeholder="At least 6 characters" value="{{ cf.pass }}" onChange="{{ onCPass }}">
+          <button type="button" class="showpw" aria-pressed="{{ cf.showing }}" onClick="{{ toggleCPw }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ cf.eye }}"></use></svg>{{ cf.showLabel }}</button>
+        </div>
+        <sc-if value="{{ ce.pass }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ ce.pass }}</p></sc-if>
+      </div>
+      <sc-if value="{{ cf.isCaregiver }}" hint-placeholder-val="{{ false }}">
+      <div class="field">
+        <label class="lbl" for="c-code">Patient's pairing code</label>
+        <input id="c-code" class="inp" type="text" placeholder="For example, CARE-4829" value="{{ cf.code }}" onChange="{{ onCCode }}" style="text-transform:uppercase;letter-spacing:.06em">
+        <p class="muted" style="font-size:17px">Ask the patient for the code shown at the top of their dashboard.</p>
+        <sc-if value="{{ ce.code }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ ce.code }}</p></sc-if>
+      </div>
+      </sc-if>
+      <sc-if value="{{ ce.form }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ ce.form }}</p></sc-if>
+      <button type="submit" class="btn btn-navy btn-lg btn-block">Create Account<svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+      <p class="muted" style="text-align:center">Already have an account? <button type="button" class="link-btn" onClick="{{ goLogin }}">Log In</button></p>
+    </form>
+    </sc-if>
+
+    <!-- Welcome: patient pairing code -->
+    <sc-if value="{{ welcome.on }}" hint-placeholder-val="{{ false }}">
+    <div class="auth-card" role="status">
+      <div>
+        <p class="eyebrow" style="margin-bottom:16px;color:#0B4A2D;border-color:var(--emerald)"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg>Account ready</p>
+        <h1 class="serif">Welcome, {{ welcome.first }}.</h1>
+        <p class="muted" style="margin-top:8px">Share this pairing code with the family member who will look after you. They enter it when they create their caregiver account.</p>
+      </div>
+      <div class="code-box dark">
+        <div><small style="display:block;font-size:16px;color:#E3CB98;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Your pairing code</small><span class="code-big serif">{{ welcome.code }}</span></div>
+        <button type="button" class="btn btn-light" onClick="{{ copyCode }}"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg>Copy code</button>
+      </div>
+      <p class="muted">Your code stays pinned at the top of your dashboard, so you can find it again any time.</p>
+      <button type="button" class="btn btn-navy btn-lg btn-block" onClick="{{ finishWelcome }}">Continue to my dashboard<svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+    </div>
+    </sc-if>
+    </sc-if>
+
+    <!-- Log In -->
+    <sc-if value="{{ v.login }}" hint-placeholder-val="{{ false }}">
+    <form class="auth-card" onSubmit="{{ submitLogin }}" novalidate="">
+      <div>
+        <p class="eyebrow" style="margin-bottom:16px">Welcome back</p>
+        <h1 class="serif">Log In</h1>
+        <p class="muted" style="margin-top:8px">Enter your details to see today's medicines.</p>
+      </div>
+      <div class="field">
+        <label class="lbl" for="l-contact">Email or Phone Number</label>
+        <input id="l-contact" class="inp" type="text" placeholder="name@example.com or 98XXXXXXXX" value="{{ lf.contact }}" onChange="{{ onLContact }}">
+      </div>
+      <div class="field">
+        <label class="lbl" for="l-pass">Password</label>
+        <div class="inp-wrap">
+          <input id="l-pass" class="inp" type="{{ lf.pwType }}" placeholder="Your password" value="{{ lf.pass }}" onChange="{{ onLPass }}">
+          <button type="button" class="showpw" aria-pressed="{{ lf.showing }}" onClick="{{ toggleLPw }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ lf.eye }}"></use></svg>{{ lf.showLabel }}</button>
+        </div>
+      </div>
+      <button type="button" class="chk-row" role="checkbox" aria-checked="{{ lf.remember }}" onClick="{{ toggleRemember }}"><span class="chk"><svg class="ic ic-sm" aria-hidden="true" style="stroke-width:3"><use href="#i-check"></use></svg></span><span style="font-weight:700">Remember Me</span></button>
+      <sc-if value="{{ le.form }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ le.form }}</p></sc-if>
+      <button type="submit" class="btn btn-navy btn-lg btn-block">Log In<svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+      <p class="muted" style="text-align:center">New here? <button type="button" class="link-btn" onClick="{{ goCreate }}">Create Account</button></p>
+      <div class="demo-strip">
+        <p class="demo-t">Live Demo Access</p>
+        <p style="font-size:17px;color:#3A2A0A">One tap fills in the demo email and password. Then press Log In.</p>
+        <div class="row">
+          <button type="button" class="btn btn-ghost btn-sm" onClick="{{ fillPatient }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-user"></use></svg>Demo Patient</button>
+          <button type="button" class="btn btn-ghost btn-sm" onClick="{{ fillCaregiver }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-users"></use></svg>Demo Caregiver</button>
+        </div>
+      </div>
+    </form>
+    </sc-if>
+
+  </div>
+</div>
+</sc-if>
+
+<!-- ============================ DASHBOARD (patient + caregiver) ============================ -->
+<sc-if value="{{ v.dash }}" hint-placeholder-val="{{ false }}">
+<div class="dash view">
+
+  <div class="dash-head">
+    <div>
+      <p class="eyebrow"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ d.roleIcon }}"></use></svg>{{ d.dateLine }}</p>
+      <h1 class="serif">{{ d.headline }}</h1>
+      <p class="lead" style="margin-top:10px">{{ d.sub }}</p>
+    </div>
+    <sc-if value="{{ d.isPatient }}" hint-placeholder-val="{{ true }}">
+      <div class="pair dark">
+        <div><small>Your pairing code</small><b class="serif">{{ d.code }}</b></div>
+        <button type="button" class="btn btn-light btn-sm" onClick="{{ copyCode }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-copy"></use></svg>Copy code</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}">
+      <div class="pair dark">
+        <div><small>Linked patient</small><b class="serif" style="font-size:26px">{{ d.patientName }}</b></div>
+        <span class="badge badge-gold"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg>Synced</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{ alerts }}" as="al" hint-placeholder-count="1">
+      <div class="warn w-alert" role="alert">
+        <svg class="ic ic-lg" aria-hidden="true"><use href="#i-bell"></use></svg>
+        <div style="flex:1">
+          <p class="warn-title">{{ al.title }}</p>
+          <p>{{ al.text }}</p>
+          <p style="font-size:17px;margin-top:6px;opacity:.95">{{ al.meta }}</p>
+        </div>
+        <button type="button" class="btn btn-sm" onClick="{{ al.ack }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg>I have handled this</button>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-for list="{{ warnings }}" as="w" hint-placeholder-count="1">
+    <div class="warn {{ w.cls }}" role="alert">
+      <svg class="ic ic-lg" aria-hidden="true"><use href="{{ w.icon }}"></use></svg>
+      <div><p class="warn-title">{{ w.title }}</p><p>{{ w.msg }}</p></div>
+    </div>
+  </sc-for>
+
+  <sc-if value="{{ d.split }}" hint-placeholder-val="{{ false }}">
+  <div class="split">
+    <div class="phone dark">
+      <div class="phone-in" style="color:var(--navy)">
+        <p class="eyebrow" style="justify-self:start">Patient's screen · live</p>
+        <h3 class="serif">{{ d.patientFirst }}'s day</h3>
+        <sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
+          <div class="mini">
+            <div><b>{{ s.label }} · {{ s.time }}</b><small>{{ s.statusLabel }}</small></div>
+            <sc-if value="{{ s.canTake }}" hint-placeholder-val="{{ true }}"><button type="button" class="take-sm" onClick="{{ s.take }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Mark as Taken</button></sc-if>
+            <sc-if value="{{ s.isDone }}" hint-placeholder-val="{{ false }}"><span class="st st-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg>Taken</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:grid;gap:22px">
+      <div class="card">
+        <p class="eyebrow" style="margin-bottom:14px">Caregiver's screen</p>
+        <h2 class="serif h2">{{ d.careHeadline }}</h2>
+        <p class="lead" style="margin-top:10px">{{ d.careSub }}</p>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ d.isPatient }}" hint-placeholder-val="{{ true }}">
+    <section class="next dark" aria-labelledby="next-h">
+      <div>
+        <p class="eyebrow" style="background:rgba(255,255,255,.08);color:#E3CB98;border-color:rgba(227,203,152,.6)"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ next.icon }}"></use></svg><span id="next-h">{{ next.kicker }}</span></p>
+        <p class="next-time serif" style="margin-top:18px">{{ next.time }}</p>
+        <p style="font-size:20px;color:#E3CB98;font-weight:600;margin-top:6px">{{ next.when }}</p>
+        <ul class="next-meds"><sc-for list="{{ next.items }}" as="it" hint-placeholder-count="3"><li>{{ it.name }} <span>{{ it.strength }} · {{ it.food }}</span></li></sc-for></ul>
+      </div>
+      <div class="next-act">
+        <sc-if value="{{ next.has }}" hint-placeholder-val="{{ true }}">
+          <button type="button" class="take" onClick="{{ next.take }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Mark as Taken</button>
+          <button type="button" class="speak speak-dark" aria-pressed="{{ next.speaking }}" onClick="{{ next.speak }}"><svg class="ic" aria-hidden="true"><use href="#i-volume"></use></svg>{{ next.speakLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ next.done }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:14px;align-items:center;padding:22px;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(227,203,152,.5)"><svg class="ic ic-xl" aria-hidden="true" style="color:#7FE0AB"><use href="#i-check"></use></svg><p style="font-size:22px;font-weight:700;line-height:1.3">All of today's medicines are done. Well done.</p></div>
+        </sc-if>
+        <div class="lang" role="group" aria-label="Language for spoken reminders">
+          <sc-for list="{{ langs }}" as="lg" hint-placeholder-count="4"><button type="button" class="chip" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" aria-pressed="{{ lg.on }}" onClick="{{ lg.pick }}">{{ lg.label }}</button></sc-for>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}">
+    <section class="card" aria-labelledby="care-h">
+      <p class="eyebrow" style="margin-bottom:14px">Right now</p>
+      <h2 id="care-h" class="serif h2">{{ d.careHeadline }}</h2>
+      <p class="lead" style="margin-top:10px">{{ d.careSub }}</p>
+    </section>
+  </sc-if>
+
+  <section aria-labelledby="slots-h" style="display:grid;gap:20px">
+    <div class="sec-row"><h2 id="slots-h" class="serif h2">Today's schedule</h2><p class="muted">Missed doses are flagged to the caregiver after a 30-minute grace period.</p></div>
+    <div class="slots">
+      <sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
+        <article class="slot">
+          <div class="slot-top">
+            <div class="slot-name">
+              <span class="sun {{ s.moonCls }}"><svg class="ic" aria-hidden="true"><use href="{{ s.icon }}"></use></svg></span>
+              <div><h3 class="serif">{{ s.label }}</h3><p class="slot-time">{{ s.time }}</p></div>
+            </div>
+            <span class="st {{ s.statusCls }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ s.statusIcon }}"></use></svg>{{ s.statusLabel }}</span>
+          </div>
+          <ul class="dose-list">
+            <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="2"><li>{{ it.name }} <span>{{ it.strength }} · {{ it.food }}</span></li></sc-for>
+          </ul>
+          <sc-if value="{{ s.empty }}" hint-placeholder-val="{{ false }}"><p class="muted">Nothing scheduled at this time.</p></sc-if>
+          <sc-if value="{{ s.detail }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-weight:600">{{ s.detail }}</p></sc-if>
+          <div class="slot-acts">
+            <sc-if value="{{ s.showTake }}" hint-placeholder-val="{{ true }}"><button type="button" class="take-sm" onClick="{{ s.take }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Mark as Taken</button></sc-if>
+            <sc-if value="{{ s.showSpeak }}" hint-placeholder-val="{{ true }}"><button type="button" class="speak" aria-pressed="{{ s.speaking }}" onClick="{{ s.speak }}"><svg class="ic" aria-hidden="true"><use href="#i-volume"></use></svg>{{ s.speakLabel }}</button></sc-if>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="meds-h" style="display:grid;gap:20px">
+    <div class="sec-row">
+      <div><h2 id="meds-h" class="serif h2">{{ d.medsTitle }}</h2><p class="muted" style="margin-top:6px">Each medicine is matched to its generic salt so combinations can be checked.</p></div>
+      <sc-if value="{{ d.isPatient }}" hint-placeholder-val="{{ true }}">
+        <div class="btn-row">
+          <button type="button" class="btn btn-navy" onClick="{{ scan.open }}"><svg class="ic" aria-hidden="true"><use href="#i-scan"></use></svg>Scan a Prescription</button>
+          <button type="button" class="btn btn-ghost" onClick="{{ scan.manual }}"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg>Add a Medicine</button>
+        </div>
+      </sc-if>
+    </div>
+    <div class="meds">
+      <sc-for list="{{ meds }}" as="m" hint-placeholder-count="3">
+        <div class="med">
+          <div><b>{{ m.name }} <span style="font-weight:500;color:var(--ink-2)">{{ m.strength }}</span></b><span class="sub">{{ m.salt }}</span></div>
+          <div class="tchips">
+            <sc-for list="{{ m.chips }}" as="c" hint-placeholder-count="3"><span class="tchip {{ c.cls }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ c.icon }}"></use></svg>{{ c.label }}</span></sc-for>
+            <span class="tchip" style="background:#fff">{{ m.food }}</span>
+          </div>
+          <sc-if value="{{ m.canRemove }}" hint-placeholder-val="{{ true }}"><button type="button" class="rm" aria-label="{{ m.removeLabel }}" onClick="{{ m.remove }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-trash"></use></svg>Remove</button></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ d.noMeds }}" hint-placeholder-val="{{ false }}"><div class="card-flat"><p style="font-size:20px;font-weight:600">No medicines yet.</p><p class="muted">Scan a prescription or add a medicine to set reminders.</p></div></sc-if>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="trk-h">
+    <div class="track-top">
+      <div><p class="eyebrow" style="margin-bottom:14px"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-cal"></use></svg>7-day compliance</p><h2 id="trk-h" class="serif h2">The last seven days</h2><p class="lead" style="margin-top:8px">{{ track.summary }}</p></div>
+      <div class="big-pct" aria-label="{{ track.overall }} percent of doses taken"><span class="serif">{{ track.overall }}</span><span>% taken</span></div>
+    </div>
+    <ul class="days">
+      <sc-for list="{{ track.days }}" as="dy" hint-placeholder-count="7">
+        <li class="day">
+          <div class="bar-col" role="img" aria-label="{{ dy.aria }}"><div class="bar {{ dy.cls }}" style="height: {{ dy.h }}%"></div></div>
+          <p class="d-pct">{{ dy.pctLabel }}</p>
+          <p class="d-label">{{ dy.label }}</p>
+          <p class="d-sub">{{ dy.sub }}</p>
+          <div class="dots"><sc-for list="{{ dy.dots }}" as="dt" hint-placeholder-count="3"><span class="dd {{ dt.cls }}"><svg class="ic" aria-hidden="true"><use href="{{ dt.icon }}"></use></svg><span class="sr">{{ dt.title }}</span></span></sc-for></div>
+        </li>
+      </sc-for>
+    </ul>
+    <div class="legend">
+      <div class="lg"><span class="k"><span class="dd dd-ok" style="width:26px;height:26px"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg></span>Taken</span><span class="k"><span class="dd dd-bad" style="width:26px;height:26px"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></span>Missed</span><span class="k"><span class="dd dd-wait" style="width:26px;height:26px"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg></span>Still to come</span></div>
+      <button type="button" class="btn btn-ghost btn-sm" onClick="{{ copySummary }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-copy"></use></svg>Copy summary for the doctor</button>
+    </div>
+  </section>
+
+  <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}">
+  <section class="card-flat" aria-labelledby="ch-h" style="display:grid;gap:14px">
+    <h2 id="ch-h" class="serif h3">How you would like to be told</h2>
+    <div class="channels" role="group" aria-label="Alert channels">
+      <sc-for list="{{ channels }}" as="ch" hint-placeholder-count="4"><button type="button" class="chip" aria-pressed="{{ ch.on }}" onClick="{{ ch.toggle }}">{{ ch.label }}</button></sc-for>
+    </div>
+    <p class="muted" style="font-size:17px">The dashboard alert above is live. In this demo, email, SMS and WhatsApp messages are simulated.</p>
+  </section>
+  </sc-if>
+
+  <div class="disc" role="note"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-info"></use></svg><p><strong>Medical disclaimer:</strong> This website supports adherence and does not replace medical advice. Interaction warnings are a general guide and are not complete. Always check with your doctor or pharmacist before starting, stopping or combining medicines.</p></div>
+
+  <div class="presenter">
+    <span class="t">Presenter tools</span>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost btn-sm" onClick="{{ simulate }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-bell"></use></svg>Simulate Missed Dose</button>
+      <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-ghost btn-sm" aria-pressed="{{ d.split }}" onClick="{{ toggleSplit }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-split"></use></svg>{{ d.splitLabel }}</button></sc-if>
+      <button type="button" class="btn btn-ghost btn-sm" onClick="{{ resetDemo }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"></use></svg>Reset demo data</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+</main>
+
+<sc-if value="{{ toast.has }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>{{ toast.text }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"heroVideoUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "authVideoUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "posterUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "motifUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "logoUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "$preview": {"width": 1440, "height": 2300}}'>
+/* =====================================================================
+   Medication Adherence Companion — demo logic
+   Everything below runs in the browser. Storage is localStorage, with an
+   in-memory fallback. Sections you may want to swap for a real backend:
+     AuthService  (accounts, sessions)       -> your auth provider
+     DataSvc      (medicines, dose log)       -> your database
+     OcrService   (prescription reading)      -> a vision / OCR API
+   ===================================================================== */
+
+const KEY_USERS = 'mac.users.v1';
+const KEY_SESSION = 'mac.session.v1';
+const KEY_DATA = 'mac.data.v1.';
+const GRACE_MIN = 30;
+
+/* ---------- safe storage ---------- */
+const MEM = {};
+const Store = {
+  get(k, fb, sess) {
+    if (Object.prototype.hasOwnProperty.call(MEM, k)) return MEM[k];
+    try {
+      const s = (sess ? window.sessionStorage : window.localStorage).getItem(k);
+      return s == null ? fb : JSON.parse(s);
+    } catch (e) { return fb; }
+  },
+  set(k, v, sess) {
+    try { (sess ? window.sessionStorage : window.localStorage).setItem(k, JSON.stringify(v)); delete MEM[k]; }
+    catch (e) { MEM[k] = v; }
+  },
+  del(k, sess) {
+    delete MEM[k];
+    try { (sess ? window.sessionStorage : window.localStorage).removeItem(k); } catch (e) { /* ignore */ }
+  }
+};
+
+/* ---------- small helpers ---------- */
+const pad2 = (n) => (n < 10 ? '0' : '') + n;
+const dateKey = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const uid = (p) => (p || 'id') + '-' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+function fmt12(d) {
+  let h = d.getHours(); const m = d.getMinutes(); const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12; if (h === 0) h = 12;
+  return pad2(h) + ':' + pad2(m) + ' ' + ap;
+}
+const clock = (ms) => fmt12(new Date(ms));
+const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+function joinNames(a) {
+  if (a.length <= 1) return a.join('');
+  if (a.length === 2) return a[0] + ' and ' + a[1];
+  return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+}
+function copyText(t) {
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(t).then(() => true, () => fallback());
+    }
+  } catch (e) { /* fall through */ }
+  return Promise.resolve(fallback());
+}
+
+/* ---------- dose slots ---------- */
+const SLOTS = [
+  { key: 'm', label: 'Morning', icon: '#i-sunrise', h: 8, min: 0, moon: false },
+  { key: 'a', label: 'Afternoon', icon: '#i-sun', h: 14, min: 0, moon: false },
+  { key: 'n', label: 'Night', icon: '#i-moon', h: 21, min: 0, moon: true }
+];
+const STATUS = {
+  ok: { cls: 'st-ok', icon: '#i-check', label: 'Taken' },
+  bad: { cls: 'st-bad', icon: '#i-alert', label: 'Missed' },
+  due: { cls: 'st-due', icon: '#i-bell', label: 'Time to take' },
+  up: { cls: 'st-up', icon: '#i-clock', label: 'Later today' },
+  na: { cls: 'st-na', icon: '#i-clock', label: 'Nothing to take' }
+};
+const FOODS = ['Before food', 'After food', 'Any time'];
+
+function slotDate(dk, slot) {
+  const p = dk.split('-').map(Number);
+  return new Date(p[0], p[1] - 1, p[2], slot.h, slot.min, 0, 0);
+}
+
+/* ---------- timing shorthand: 1-0-1 => morning, night ---------- */
+function parseTiming(s) {
+  let x = String(s || '').trim().toLowerCase();
+  if (!x) return null;
+  const alias = { od: '1-0-0', qd: '1-0-0', bd: '1-0-1', bid: '1-0-1', tds: '1-1-1', tid: '1-1-1', hs: '0-0-1', morning: '1-0-0', afternoon: '0-1-0', night: '0-0-1', evening: '0-0-1' };
+  if (alias[x]) x = alias[x];
+  let m = x.match(/^([01])\s*[-\/. ]\s*([01])\s*[-\/. ]\s*([01])$/);
+  if (!m) m = x.match(/^([01])([01])([01])$/);
+  if (!m) return null;
+  const t = { m: m[1] === '1', a: m[2] === '1', n: m[3] === '1' };
+  if (!t.m && !t.a && !t.n) return null;
+  return t;
+}
+const timingString = (t) => (t.m ? 1 : 0) + '-' + (t.a ? 1 : 0) + '-' + (t.n ? 1 : 0);
+
+/* ---------- medicine knowledge (small demo set: brand -> generic salt) ---------- */
+const MEDDB = [
+  { k: ['glycomet', 'glyciphage', 'metformin', 'obimet', 'gluconorm'], salt: 'Metformin', cls: 'biguanide' },
+  { k: ['amlong', 'amlodipine', 'amlip', 'amlokind'], salt: 'Amlodipine', cls: 'ccb' },
+  { k: ['atorva', 'atorvastatin', 'atorlip', 'lipitor'], salt: 'Atorvastatin', cls: 'statin' },
+  { k: ['rosuvas', 'rosuvastatin', 'rozavel'], salt: 'Rosuvastatin', cls: 'statin' },
+  { k: ['warf', 'warfarin', 'uniwarfin', 'coumadin'], salt: 'Warfarin', cls: 'anticoag' },
+  { k: ['ecosprin', 'disprin', 'aspirin', 'loprin'], salt: 'Aspirin', cls: 'antiplatelet' },
+  { k: ['clopitab', 'clopidogrel', 'plavix', 'deplatt'], salt: 'Clopidogrel', cls: 'antiplatelet' },
+  { k: ['brufen', 'ibuprofen', 'combiflam', 'ibugesic'], salt: 'Ibuprofen', cls: 'nsaid' },
+  { k: ['voveran', 'diclofenac', 'dynapar'], salt: 'Diclofenac', cls: 'nsaid' },
+  { k: ['naprosyn', 'naproxen'], salt: 'Naproxen', cls: 'nsaid' },
+  { k: ['dolo', 'crocin', 'paracetamol', 'calpol', 'pacimol'], salt: 'Paracetamol', cls: 'paracetamol' },
+  { k: ['telma', 'telmisartan'], salt: 'Telmisartan', cls: 'arb' },
+  { k: ['losar', 'losartan', 'repace'], salt: 'Losartan', cls: 'arb' },
+  { k: ['pan', 'pantoprazole', 'pantocid'], salt: 'Pantoprazole', cls: 'ppi' },
+  { k: ['thyronorm', 'thyroxine', 'eltroxin', 'levothyroxine'], salt: 'Levothyroxine', cls: 'thyroid' },
+  { k: ['amaryl', 'glimepiride', 'glimestar'], salt: 'Glimepiride', cls: 'sulfonylurea' }
+];
+const ALIAS = {};
+MEDDB.forEach((e) => e.k.forEach((k) => { ALIAS[k] = e; }));
+const ALIAS_KEYS = Object.keys(ALIAS);
+
+function lev1(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (a.length < b.length) j++;
+    else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) edits++;
+  return edits <= 1;
+}
+function findMed(name) {
+  const w = String(name || '').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!w.length) return null;
+  const tries = [w.slice(0, 2).join(' ')].concat(w);
+  for (let i = 0; i < tries.length; i++) { if (ALIAS[tries[i]]) return ALIAS[tries[i]]; }
+  for (let i = 0; i < w.length; i++) {
+    if (w[i].length < 5) continue;
+    for (let j = 0; j < ALIAS_KEYS.length; j++) {
+      if (ALIAS_KEYS[j].length >= 5 && lev1(w[i], ALIAS_KEYS[j])) return ALIAS[ALIAS_KEYS[j]];
+    }
+  }
+  return null;
+}
+
+/* ---------- interaction checks (general guide only) ---------- */
+function checkWarnings(items) {
+  const L = items.map((i) => ({ n: String(i.name || '').trim(), e: findMed(i.name) })).filter((x) => x.n);
+  const out = [];
+  const seen = {};
+  const add = (id, cls, title, msg) => {
+    if (seen[id]) return;
+    seen[id] = 1;
+    out.push({ cls: cls, icon: cls === 'w-info' ? '#i-info' : '#i-alert', title: title, msg: msg });
+  };
+  const by = (c) => L.filter((x) => x.e && x.e.cls === c);
+  const names = (arr) => joinNames(arr.map((x) => x.n));
+
+  const bySalt = {};
+  L.forEach((x) => { if (x.e) { (bySalt[x.e.salt] = bySalt[x.e.salt] || []).push(x); } });
+  Object.keys(bySalt).forEach((s) => {
+    const g = bySalt[s];
+    if (g.length > 1) {
+      const high = s === 'Paracetamol';
+      add('dup-' + s, high ? 'w-high' : 'w-caution',
+        high ? 'Risk of too much paracetamol' : 'The same medicine appears twice',
+        names(g) + (g.length === 2 ? ' both contain ' : ' all contain ') + s + '. Taking them together can mean a double dose. Please ask your pharmacist which one to keep.');
+    }
+  });
+
+  const anti = by('anticoag'), nsaid = by('nsaid'), plate = by('antiplatelet'), arb = by('arb');
+  if (anti.length && nsaid.length) {
+    add('ac-nsaid', 'w-high', 'Serious bleeding risk',
+      names(anti) + ' is a blood thinner, and ' + names(nsaid) + ' is a pain tablet of the NSAID family. Together they can cause dangerous bleeding. Please speak to your doctor before taking both.');
+  }
+  if (anti.length && plate.length) {
+    add('ac-plate', 'w-high', 'Two medicines that thin the blood',
+      names(anti) + ' and ' + names(plate) + ' both reduce clotting. Doctors sometimes combine them on purpose, but it needs careful checking. Please confirm with your doctor.');
+  }
+  if (plate.length && nsaid.length) {
+    add('plate-nsaid', 'w-caution', 'Pain tablet may weaken your aspirin or heart tablet',
+      names(nsaid) + ' can reduce the protection of ' + names(plate) + ' and irritate the stomach. Please ask your pharmacist for a safer pain option.');
+  }
+  const salts = (arr) => Object.keys(arr.reduce((o, x) => { o[x.e.salt] = 1; return o; }, {}));
+  if (nsaid.length > 1 && salts(nsaid).length > 1) {
+    add('nsaid-nsaid', 'w-caution', 'Two pain tablets of the same family',
+      names(nsaid) + ' work in the same way. Taking both raises the chance of stomach and kidney problems.');
+  }
+  if (arb.length > 1 && salts(arb).length > 1) {
+    add('arb-arb', 'w-caution', 'Two blood pressure medicines of the same family',
+      names(arb) + ' work in the same way. Taking both can drop blood pressure too far and affect the kidneys.');
+  }
+  if (nsaid.length && arb.length) {
+    add('nsaid-arb', 'w-caution', 'Pain tablet and blood pressure tablet',
+      names(nsaid) + ' can strain the kidneys and weaken the effect of ' + names(arb) + '. Please check with your doctor.');
+  }
+  const unknown = L.filter((x) => !x.e);
+  if (unknown.length) {
+    add('unknown', 'w-info', 'Not checked for interactions',
+      'We could not match ' + names(unknown) + ' to a known medicine, so it was not checked. Please ask your pharmacist.');
+  }
+  const rank = { 'w-high': 0, 'w-caution': 1, 'w-info': 2 };
+  out.sort((a, b) => rank[a.cls] - rank[b.cls]);
+  return out;
+}
+
+/* ---------- AUTH SERVICE (mock, browser only: swap for a real provider) ---------- */
+const AuthService = {
+  norm(c) {
+    const s = String(c || '').trim().toLowerCase();
+    if (s.indexOf('@') > -1) return s;
+    const d = s.replace(/[^0-9]/g, '');
+    return d.length > 10 ? d.slice(-10) : d;
+  },
+  isEmail(s) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s); },
+  isPhone(s) { return /^[0-9]{10}$/.test(s); },
+  users() { return Store.get(KEY_USERS, []); },
+  saveUsers(u) { Store.set(KEY_USERS, u); },
+  byId(id) { return this.users().find((u) => u.id === id) || null; },
+  byCode(code) {
+    const c = String(code || '').trim().toUpperCase();
+    return this.users().find((u) => u.role === 'patient' && u.code === c) || null;
+  },
+  seedDemo() {
+    const users = this.users();
+    const demo = [
+      { id: 'demo-patient', role: 'patient', name: 'Savitri Rao', contact: 'patient@demo.care', password: 'demo1234', code: 'CARE-4829' },
+      { id: 'demo-caregiver', role: 'caregiver', name: 'Arjun Rao', contact: 'caregiver@demo.care', password: 'demo1234', patientId: 'demo-patient', channels: { dashboard: true, email: true, sms: true, whatsapp: false } }
+    ];
+    let changed = false;
+    demo.forEach((d) => { if (!users.some((u) => u.id === d.id)) { users.push(d); changed = true; } });
+    if (changed) this.saveUsers(users);
+  },
+  register(f) {
+    const users = this.users();
+    const contact = this.norm(f.contact);
+    if (users.some((u) => this.norm(u.contact) === contact)) {
+      return { ok: false, field: 'contact', msg: 'An account with this email or phone number already exists. Please Log In instead.' };
+    }
+    const user = { id: uid('u'), role: f.role, name: f.name.trim(), contact: contact, password: f.password };
+    if (f.role === 'patient') {
+      let code;
+      do { code = 'CARE-' + (1000 + Math.floor(Math.random() * 9000)); } while (users.some((u) => u.code === code));
+      user.code = code;
+    } else {
+      user.patientId = f.patientId;
+      user.channels = { dashboard: true, email: true, sms: true, whatsapp: false };
+    }
+    users.push(user);
+    this.saveUsers(users);
+    return { ok: true, user: user };
+  },
+  login(contact, password) {
+    const c = this.norm(contact);
+    const u = this.users().find((x) => this.norm(x.contact) === c);
+    if (!u || u.password !== password) return { ok: false, msg: 'We could not find an account with those details. Please check your email or phone number and password, then try again.' };
+    return { ok: true, user: u };
+  },
+  setSession(id, remember) {
+    this.clearSession();
+    if (remember) Store.set(KEY_SESSION, id); else Store.set(KEY_SESSION, id, true);
+  },
+  currentId() { return Store.get(KEY_SESSION, null, true) || Store.get(KEY_SESSION, null); },
+  clearSession() { Store.del(KEY_SESSION, true); Store.del(KEY_SESSION); },
+  updateUser(id, patch) {
+    const users = this.users();
+    const i = users.findIndex((u) => u.id === id);
+    if (i > -1) { users[i] = Object.assign({}, users[i], patch); this.saveUsers(users); }
+  }
+};
+
+/* ---------- DATA SERVICE (medicines, dose log, alerts) ---------- */
+const DataSvc = {
+  get(pid) { return Store.get(KEY_DATA + pid, null); },
+  save(pid, d) { Store.set(KEY_DATA + pid, d); },
+  ensure(pid) {
+    let d = this.get(pid);
+    if (!d) { d = { meds: [], log: {}, alerts: [] }; this.save(pid, d); }
+    return d;
+  },
+  seedDemoData(pid) {
+    const now = Date.now();
+    const added = now - 8 * 86400000;
+    const mk = (name, strength, timing, food) => {
+      const e = findMed(name);
+      return { id: uid('m'), name: name, strength: strength, t: parseTiming(timing), food: food, salt: e ? e.salt : '', addedAt: added };
+    };
+    const d = {
+      meds: [
+        mk('Glycomet', '500mg', '1-0-1', 'After food'),
+        mk('Amlong', '5mg', '1-0-0', 'After food'),
+        mk('Pan 40', '40mg', '0-1-0', 'Before food'),
+        mk('Atorva', '10mg', '0-0-1', 'After food'),
+        mk('Warf', '3mg', '0-0-1', 'Any time')
+      ],
+      log: {},
+      alerts: []
+    };
+    for (let i = 6; i >= 0; i--) {
+      const day = new Date(now); day.setDate(day.getDate() - i);
+      const dk = dateKey(day);
+      d.log[dk] = {};
+      SLOTS.forEach((s, si) => {
+        const T = slotDate(dk, s).getTime();
+        if (i === 0) {
+          if (now > T + GRACE_MIN * 60000) d.log[dk][s.key] = { status: 'taken', at: T + 4 * 60000 };
+          return;
+        }
+        const missed = (i === 2 && s.key === 'a') || (i === 5 && s.key === 'n');
+        if (missed) d.log[dk][s.key] = { status: 'missed', at: T + GRACE_MIN * 60000 };
+        else d.log[dk][s.key] = { status: 'taken', at: T + (3 + ((i * 7 + si * 5) % 19)) * 60000 };
+      });
+    }
+    this.save(pid, d);
+    return d;
+  }
+};
+
+/* ---------- dose engine ---------- */
+function medsFor(data, dk, slot) {
+  const T = slotDate(dk, slot).getTime();
+  return data.meds.filter((m) => m.t && m.t[slot.key] && m.addedAt <= T + 60000);
+}
+function slotStatus(data, dk, slot, nowMs) {
+  const items = medsFor(data, dk, slot);
+  if (!items.length) return { status: 'na', items: items, entry: null };
+  const entry = (data.log[dk] || {})[slot.key] || null;
+  if (entry) return { status: entry.status === 'taken' ? 'ok' : 'bad', items: items, entry: entry };
+  const T = slotDate(dk, slot).getTime();
+  if (nowMs >= T + GRACE_MIN * 60000) return { status: 'bad', items: items, entry: null };
+  if (nowMs >= T) return { status: 'due', items: items, entry: null };
+  return { status: 'up', items: items, entry: null };
+}
+function dayStats(data, dk, nowMs) {
+  const dots = []; let taken = 0, missed = 0, pend = 0;
+  SLOTS.forEach((s) => {
+    const st = slotStatus(data, dk, s, nowMs);
+    if (st.status === 'na') return;
+    if (st.status === 'ok') { taken++; dots.push({ slot: s, k: 'ok' }); }
+    else if (st.status === 'bad') { missed++; dots.push({ slot: s, k: 'bad' }); }
+    else { pend++; dots.push({ slot: s, k: 'wait' }); }
+  });
+  return { taken: taken, missed: missed, pend: pend, dots: dots };
+}
+/* After the 30-minute grace period a dose with no entry becomes a recorded miss.
+   Today's misses also raise a caregiver alert. */
+function sweep(pid) {
+  const data = DataSvc.get(pid);
+  if (!data) return false;
+  const now = Date.now();
+  let changed = false;
+  for (let i = 0; i <= 6; i++) {
+    const day = new Date(now); day.setDate(day.getDate() - i);
+    const dk = dateKey(day);
+    SLOTS.forEach((s) => {
+      const st = slotStatus(data, dk, s, now);
+      if (st.status === 'bad' && !st.entry) {
+        data.log[dk] = data.log[dk] || {};
+        data.log[dk][s.key] = { status: 'missed', at: now };
+        changed = true;
+        if (i === 0) data.alerts.push({ id: uid('al'), date: dk, slot: s.key, createdAt: now, resolved: false, simulated: false });
+      }
+    });
+  }
+  if (changed) DataSvc.save(pid, data);
+  return changed;
+}
+
+/* ---------- OCR SERVICE (simulated: swap for a real vision API) ---------- */
+const SAMPLES = [
+  {
+    id: 'thyroid', title: 'Thyroid check-up', desc: 'Two clear lines. No warnings expected.',
+    header: 'Dr. R. Nair  ·  Clinic', lines: ['Tab Thyronorm 50  1-0-0  B/F', 'Tab Telma 40  1-0-0  A/F'],
+    rows: [
+      { name: 'Thyronorm', strength: '50mcg', timing: '1-0-0', food: 'Before food' },
+      { name: 'Telma', strength: '40mg', timing: '1-0-0', food: 'After food' }
+    ]
+  },
+  {
+    id: 'pain', title: 'Fever and joint pain', desc: 'Adds a pain tablet. Watch the warnings fire.',
+    header: 'Dr. K. Sharma  ·  Clinic', lines: ['Tab Brufen 400  1-0-1  A/F', 'Tab Dolo 650  1-1-1', 'Tab Crocin 500  0-0-1'],
+    rows: [
+      { name: 'Brufen', strength: '400mg', timing: '1-0-1', food: 'After food' },
+      { name: 'Dolo 650', strength: '650mg', timing: '1-1-1', food: 'After food' },
+      { name: 'Crocin', strength: '500mg', timing: '0-0-1', food: 'After food' }
+    ]
+  },
+  {
+    id: 'heart', title: 'Heart clinic visit', desc: 'One hard-to-read line to correct.',
+    header: 'Dr. A. Pillai  ·  Cardiology', lines: ['Tab Ecosprin 7S  1-0-0  A/F', 'Tab Clopitab 75  0-1-0'],
+    rows: [
+      { name: 'Ecosprin', strength: '7S mg', timing: '1-0-0', food: 'After food', low: true },
+      { name: 'Clopitab', strength: '75mg', timing: '0-1-0', food: 'After food' }
+    ]
+  }
+];
+const OcrService = {
+  available: false, /* set true once a real scanning service is connected */
+  read(input, opts) {
+    return new Promise((resolve) => {
+      if (input.kind === 'sample') {
+        if (opts.slow) { setTimeout(() => resolve({ fallback: true, sample: input.sample }), 2600); }
+        else { setTimeout(() => resolve({ fallback: false, sample: input.sample }), 1700); }
+      } else {
+        setTimeout(() => resolve({ manual: true }), 1500);
+      }
+    });
+  }
+};
+
+/* ---------- spoken reminders ---------- */
+const LANGS = [
+  { id: 'en', tag: 'en-IN', label: 'English', slots: { m: 'morning', a: 'afternoon', n: 'night' },
+    say: (slot, list) => 'It is time for your ' + slot + ' medicines: ' + list + '. After you take them, please press the large button that says Mark as Taken.' },
+  { id: 'hi', tag: 'hi-IN', label: 'हिन्दी', slots: { m: 'सुबह', a: 'दोपहर', n: 'रात' },
+    say: (slot, list) => 'नमस्ते। आपकी ' + slot + ' की दवाइयों का समय हो गया है: ' + list + '। दवा लेने के बाद बड़ा बटन Mark as Taken दबाइए।' },
+  { id: 'te', tag: 'te-IN', label: 'తెలుగు', slots: { m: 'ఉదయం', a: 'మధ్యాహ్నం', n: 'రాత్రి' },
+    say: (slot, list) => 'నమస్కారం. మీ ' + slot + ' మందులు వేసుకునే సమయం అయింది: ' + list + '. మందులు వేసుకున్న తర్వాత Mark as Taken బటన్ నొక్కండి.' },
+  { id: 'ta', tag: 'ta-IN', label: 'தமிழ்', slots: { m: 'காலை', a: 'மதியம்', n: 'இரவு' },
+    say: (slot, list) => 'வணக்கம். உங்கள் ' + slot + ' மருந்துகளை எடுத்துக்கொள்ள வேண்டிய நேரம் இது: ' + list + '. மருந்தை எடுத்த பிறகு Mark as Taken பொத்தானை அழுத்தவும்.' }
+];
+const LANG_NAMES = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil' };
+const CHANNELS = [
+  { key: 'dashboard', label: 'Dashboard banner' },
+  { key: 'email', label: 'Email' },
+  { key: 'sms', label: 'SMS' },
+  { key: 'whatsapp', label: 'WhatsApp' }
+];
+
+/* =====================================================================
+   COMPONENT
+   ===================================================================== */
+const FB_KEY = 'mac.feedback.v1';
+function loadFb() { try { const x = JSON.parse(localStorage.getItem(FB_KEY) || '[]'); return Array.isArray(x) ? x.slice(0, 6) : []; } catch (e) { return []; } }
+
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    AuthService.seedDemo();
+    if (!DataSvc.get('demo-patient')) DataSvc.seedDemoData('demo-patient');
+    const sid = AuthService.currentId();
+    const u = sid ? AuthService.byId(sid) : null;
+    this.state = {
+      view: u ? 'dash' : 'landing',
+      userId: u ? u.id : null,
+      cf: { role: 'patient', name: '', contact: '', pass: '', show: false, code: '' },
+      ce: {},
+      lf: { contact: '', pass: '', show: false, remember: true },
+      le: {},
+      welcome: false,
+      showLogout: false,
+      lang: 'en',
+      speaking: null,
+      paused: false,
+      fbRate: 0, fbName: '', fbText: '', fbNotes: loadFb(),
+      reduced: false,
+      heroTaken: false,
+      theme: (Store.get('mac.theme.v1', 'light') === 'dark' ? 'dark' : 'light'),
+      split: false,
+      toast: '',
+      rmId: null,
+      tick: 0,
+      scan: { open: false, step: 'choose', slow: false, source: '', sampleId: '', preview: '', rows: [], note: '', formErr: '', stage: 0, stuck: false }
+    };
+    this._rid = 0;
+    this._timers = [];
+  }
+
+  /* ----- lifecycle ----- */
+  componentDidMount() {
+    try {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (mq && mq.matches) this.setState({ reduced: true });
+    } catch (e) { /* ignore */ }
+    this._onStorage = () => this.setState({ tick: Date.now() });
+    window.addEventListener('storage', this._onStorage);
+    this._iv = setInterval(() => {
+      const u = this.user();
+      const p = this.patientOf(u);
+      if (p) { DataSvc.ensure(p.id); sweep(p.id); }
+      this.setState({ tick: Date.now() });
+    }, 5000);
+    const u0 = this.user(); const p0 = this.patientOf(u0);
+    if (p0) sweep(p0.id);
+    this._pm = (e) => {
+      if (this._raf) return;
+      this._raf = requestAnimationFrame(() => {
+        this._raf = 0;
+        const el = document.getElementById('scene3d');
+        if (!el || el.getAttribute('data-calm') === '1') return;
+        const nx = e.clientX / (window.innerWidth || 1) - 0.5;
+        const ny = e.clientY / (window.innerHeight || 1) - 0.5;
+        el.style.setProperty('--ry', (nx * 16).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', (-ny * 12).toFixed(2) + 'deg');
+      });
+    };
+    document.addEventListener('pointermove', this._pm);
+    this.ensureVideos();
+    this.applyTheme();
+  }
+  componentDidUpdate() { this.ensureVideos(); this.applyTheme(); }
+  applyTheme() {
+    try {
+      const dark = this.state.theme === 'dark';
+      document.body.style.backgroundColor = dark ? '#0A1424' : '';
+      document.documentElement.style.colorScheme = dark ? 'dark' : '';
+    } catch (e) { /* ignore */ }
+  }
+  toggleTheme() {
+    const next = this.state.theme === 'dark' ? 'light' : 'dark';
+    Store.set('mac.theme.v1', next);
+    this.setState({ theme: next });
+  }
+  componentWillUnmount() {
+    try {
+      window.removeEventListener('storage', this._onStorage);
+      document.removeEventListener('pointermove', this._pm);
+      clearInterval(this._iv);
+      this._timers.forEach(clearTimeout);
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (e) { /* ignore */ }
+  }
+  ensureVideos() {
+    try {
+      ['heroVid', 'authVid'].forEach((id) => {
+        const v = document.getElementById(id);
+        if (v) { v.muted = true; v.loop = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ----- who am I ----- */
+  user() { return this.state.userId ? AuthService.byId(this.state.userId) : null; }
+  patientOf(u) {
+    if (!u) return null;
+    if (u.role === 'patient') return u;
+    return u.patientId ? AuthService.byId(u.patientId) : null;
+  }
+  toast(text) {
+    this.setState({ toast: text });
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => this.setState({ toast: '' }), 4600);
+  }
+
+  sendFb(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const S = this.state; const text = (S.fbText || '').trim();
+    if (!S.fbRate || !text) return;
+    const notes = [{ name: (S.fbName || '').trim() || 'A friend', text: text, rating: S.fbRate }].concat(S.fbNotes || []).slice(0, 6);
+    try { localStorage.setItem(FB_KEY, JSON.stringify(notes)); } catch (x) { /* ignore */ }
+    this.setState({ fbNotes: notes, fbText: '', fbRate: 0 });
+    this.toast('Thank you. Your feedback has been added.');
+  }
+
+  goSection(id) {
+    const go = () => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: this.state.reduced ? 'auto' : 'smooth', block: 'start' }); };
+    if (this.state.view !== 'landing' && !this.user()) { this.setState({ view: 'landing', welcome: false }); setTimeout(go, 120); } else if (this.state.view === 'dash') { this.toast('Log Out first to see the home page sections.'); } else { go(); }
+  }
+
+  /* ----- navigation ----- */
+  goHome() { this.setState({ view: this.user() ? 'dash' : 'landing', welcome: false }); this.scrollTop(); }
+  goLogin() { if (this.user()) { this.goHome(); return; } this.setState({ view: 'login', le: {}, welcome: false }); this.scrollTop(); }
+  goCreate() { if (this.user()) { this.goHome(); return; } this.setState({ view: 'create', ce: {}, welcome: false }); this.scrollTop(); }
+  scrollTop() { try { window.scrollTo(0, 0); } catch (e) { /* ignore */ } }
+
+  /* ----- create account ----- */
+  setCf(patch) { this.setState({ cf: Object.assign({}, this.state.cf, patch) }); }
+  setLf(patch) { this.setState({ lf: Object.assign({}, this.state.lf, patch) }); }
+  submitCreate(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const form = e && (e.currentTarget || e.target);
+    const q = (id, fb) => { try { const el = form && form.querySelector ? form.querySelector('#' + id) : null; return el ? el.value : fb; } catch (x) { return fb; } };
+    const cf = this.state.cf;
+    const f = {
+      role: cf.role,
+      name: String(q('c-name', cf.name) || '').trim(),
+      contact: String(q('c-contact', cf.contact) || '').trim(),
+      password: String(q('c-pass', cf.pass) || ''),
+      code: String(q('c-code', cf.code) || '').trim().toUpperCase()
+    };
+    const ce = {};
+    if (!f.name) ce.name = 'Please enter your full name.';
+    const norm = AuthService.norm(f.contact);
+    if (!f.contact) ce.contact = 'Please enter an email address or a phone number.';
+    else if (!AuthService.isEmail(norm) && !AuthService.isPhone(norm)) ce.contact = 'This does not look like an email address or a 10-digit phone number. Please check it.';
+    if (f.password.length < 6) ce.pass = 'Please choose a password with at least 6 characters.';
+    let patient = null;
+    if (f.role === 'caregiver') {
+      if (!f.code) ce.code = 'Please enter the patient pairing code, for example CARE-4829.';
+      else {
+        patient = AuthService.byCode(f.code);
+        if (!patient) ce.code = 'We could not find that code. Please check it with the patient and try again.';
+      }
+    }
+    this.setCf({ name: f.name, contact: f.contact, pass: f.password, code: f.code });
+    if (Object.keys(ce).length) { this.setState({ ce: ce }); return; }
+    const r = AuthService.register({ role: f.role, name: f.name, contact: f.contact, password: f.password, patientId: patient ? patient.id : null });
+    if (!r.ok) { const c2 = {}; c2[r.field || 'form'] = r.msg; this.setState({ ce: c2 }); return; }
+    AuthService.setSession(r.user.id, true);
+    if (r.user.role === 'patient') DataSvc.ensure(r.user.id);
+    this.setState({
+      userId: r.user.id, ce: {},
+      cf: { role: 'patient', name: '', contact: '', pass: '', show: false, code: '' },
+      view: r.user.role === 'patient' ? 'create' : 'dash',
+      welcome: r.user.role === 'patient'
+    });
+    this.scrollTop();
+    if (r.user.role === 'caregiver') this.toast('Your account is ready. You are now following ' + firstName(patient.name) + '.');
+  }
+  finishWelcome() { this.setState({ welcome: false, view: 'dash' }); this.scrollTop(); }
+
+  /* ----- log in / log out ----- */
+  submitLogin(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const form = e && (e.currentTarget || e.target);
+    const q = (id, fb) => { try { const el = form && form.querySelector ? form.querySelector('#' + id) : null; return el ? el.value : fb; } catch (x) { return fb; } };
+    const lf = this.state.lf;
+    const contact = String(q('l-contact', lf.contact) || '').trim();
+    const pass = String(q('l-pass', lf.pass) || '');
+    if (!contact || !pass) {
+      this.setLf({ contact: contact, pass: pass });
+      this.setState({ le: { form: 'Please enter your email or phone number and your password.' } });
+      return;
+    }
+    const r = AuthService.login(contact, pass);
+    if (!r.ok) { this.setLf({ contact: contact, pass: pass }); this.setState({ le: { form: r.msg } }); return; }
+    AuthService.setSession(r.user.id, lf.remember);
+    const p = this.patientOf(r.user);
+    if (p) DataSvc.ensure(p.id);
+    this.setState({ userId: r.user.id, view: 'dash', le: {}, lf: { contact: '', pass: '', show: false, remember: lf.remember }, split: false });
+    this.scrollTop();
+  }
+  fillDemo(which) {
+    const c = which === 'patient' ? 'patient@demo.care' : 'caregiver@demo.care';
+    this.setLf({ contact: c, pass: 'demo1234' });
+    this.setState({ le: {} });
+    this.toast('Demo details filled in. Now press Log In.');
+  }
+  requestLogout() {
+    const u = this.user();
+    if (!u) return;
+    if (u.role === 'patient') this.setState({ showLogout: true });
+    else this.doLogout();
+  }
+  doLogout() {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    AuthService.clearSession();
+    this.setState({ userId: null, view: 'landing', showLogout: false, speaking: null, split: false, welcome: false });
+    this.scrollTop();
+    this.toast('You have been logged out.');
+  }
+
+  /* ----- doses ----- */
+  take(slotKey) {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p) return;
+    const data = DataSvc.ensure(p.id);
+    const now = Date.now(); const dk = dateKey(new Date(now));
+    const slot = SLOTS.find((s) => s.key === slotKey);
+    const st = slotStatus(data, dk, slot, now);
+    data.log[dk] = data.log[dk] || {};
+    data.log[dk][slotKey] = { status: 'taken', at: now, late: st.status === 'bad' };
+    data.alerts.forEach((a) => { if (a.date === dk && a.slot === slotKey && !a.resolved) { a.resolved = true; a.by = 'taken'; } });
+    DataSvc.save(p.id, data);
+    this.setState({ tick: now });
+    this.toast(st.status === 'bad' ? 'Thank you. Marked as taken (late). Your caregiver can see this.' : 'Marked as taken. Your caregiver can see this.');
+  }
+  ack(alertId) {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p) return;
+    const data = DataSvc.ensure(p.id);
+    data.alerts.forEach((a) => { if (a.id === alertId) { a.resolved = true; a.by = 'caregiver'; } });
+    DataSvc.save(p.id, data);
+    this.setState({ tick: Date.now() });
+    this.toast('Thank you. The alert is marked as handled.');
+  }
+  simulate() {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p) return;
+    const data = DataSvc.ensure(p.id);
+    const now = Date.now(); const dk = dateKey(new Date(now));
+    const withItems = SLOTS.filter((s) => medsFor(data, dk, s).length);
+    if (!withItems.length) { this.toast('Add a medicine first, then try again.'); return; }
+    let target = withItems.find((s) => { const st = slotStatus(data, dk, s, now).status; return st === 'up' || st === 'due'; });
+    if (!target) target = withItems[withItems.length - 1];
+    data.log[dk] = data.log[dk] || {};
+    data.log[dk][target.key] = { status: 'missed', at: now, simulated: true };
+    data.alerts = data.alerts.filter((a) => !(a.date === dk && a.slot === target.key));
+    data.alerts.push({ id: uid('al'), date: dk, slot: target.key, createdAt: now, resolved: false, simulated: true });
+    DataSvc.save(p.id, data);
+    this.setState({ tick: now });
+    this.toast('Demo: the ' + target.label.toLowerCase() + ' dose was missed. The caregiver has been alerted.');
+  }
+  resetDemo() {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p) return;
+    if (p.id === 'demo-patient') {
+      DataSvc.seedDemoData(p.id);
+    } else {
+      const data = DataSvc.ensure(p.id);
+      data.log = {}; data.alerts = [];
+      DataSvc.save(p.id, data);
+    }
+    this.setState({ tick: Date.now(), speaking: null });
+    this.toast('Demo data has been reset.');
+  }
+  removeMed(id) {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p || u.role !== 'patient') return;
+    const data = DataSvc.ensure(p.id);
+    const m = data.meds.find((x) => x.id === id);
+    if (!m) return;
+    if (this.state.rmId !== id) {
+      this.setState({ rmId: id });
+      this.toast('Press Remove again to take ' + m.name + ' off your list.');
+      return;
+    }
+    data.meds = data.meds.filter((x) => x.id !== id);
+    DataSvc.save(p.id, data);
+    this.setState({ rmId: null, tick: Date.now() });
+    this.toast(m.name + ' was removed.');
+  }
+  toggleChannel(key) {
+    const u = this.user();
+    if (!u || u.role !== 'caregiver') return;
+    if (key === 'dashboard') { this.toast('The dashboard banner is always on.'); return; }
+    const ch = Object.assign({ dashboard: true, email: true, sms: true, whatsapp: false }, u.channels || {});
+    ch[key] = !ch[key];
+    AuthService.updateUser(u.id, { channels: ch });
+    this.setState({ tick: Date.now() });
+  }
+
+  /* ----- sharing ----- */
+  copyCode() {
+    const u = this.user();
+    const code = u && u.code;
+    if (!code) return;
+    copyText(code).then((ok) => this.toast(ok ? 'Pairing code ' + code + ' copied.' : 'Please select the code and copy it by hand.'));
+  }
+  copySummary(model) {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p) return;
+    const lines = ['Medication adherence summary, last 7 days', 'Patient: ' + p.name, model.summary, ''];
+    model.days.forEach((d) => lines.push(d.label + ' ' + d.sub + ': ' + (d.pctLabel === '—' ? 'no completed doses' : d.pctLabel + ' taken')));
+    lines.push('', 'Generated by Medication Adherence Companion. This supports adherence and does not replace medical advice.');
+    copyText(lines.join('\n')).then((ok) => this.toast(ok ? 'Summary copied. You can paste it into a message to the doctor.' : 'Could not copy automatically. Please select the text and copy it.'));
+  }
+
+  /* ----- voice ----- */
+  speak(key, items, slotKey) {
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      this.toast('This browser cannot read aloud. Please try Chrome, Edge or Safari.');
+      return;
+    }
+    if (this.state.speaking === key) { synth.cancel(); this.setState({ speaking: null }); return; }
+    synth.cancel();
+    const lang = LANGS.find((l) => l.id === this.state.lang) || LANGS[0];
+    const voices = synth.getVoices() || [];
+    const match = (id) => voices.find((v) => v.lang && v.lang.toLowerCase().replace('_', '-').indexOf(id) === 0);
+    let use = lang; let voice = match(lang.id);
+    if (!voice && voices.length && lang.id !== 'en') {
+      use = LANGS[0]; voice = match('en');
+      this.toast('This device has no ' + LANG_NAMES[lang.id] + ' voice, so the reminder is read in English.');
+    }
+    const list = items.map((i) => (i.name + ' ' + (i.strength || '')).trim()).join(', ');
+    const u = new SpeechSynthesisUtterance(use.say(use.slots[slotKey], list));
+    u.lang = use.tag; u.rate = 0.85;
+    if (voice) u.voice = voice;
+    const done = () => { if (this.state.speaking === key) this.setState({ speaking: null }); };
+    u.onend = done; u.onerror = done;
+    this.setState({ speaking: key });
+    synth.speak(u);
+  }
+
+  /* ----- prescription scan / add medicine ----- */
+  newRow(r) {
+    this._rid += 1;
+    r = r || {};
+    return { id: 'r' + this._rid, name: r.name || '', strength: r.strength || '', timing: r.timing || '', food: r.food || 'After food', low: !!r.low, err: '' };
+  }
+  setScan(patch) { this.setState({ scan: Object.assign({}, this.state.scan, patch) }); }
+  clearTimers() { this._timers.forEach(clearTimeout); this._timers = []; }
+  openScan() { this.clearTimers(); this.setState({ scan: { open: true, step: 'choose', slow: this.state.scan.slow, source: '', sampleId: '', preview: '', rows: [], note: '', formErr: '', stage: 0, stuck: false } }); }
+  openManual() {
+    this.clearTimers();
+    this.setState({ scan: { open: true, step: 'review', slow: false, source: 'manual', sampleId: '', preview: '', rows: [this.newRow()], note: '', formErr: '', stage: 0, stuck: false } });
+  }
+  closeScan() { this.clearTimers(); this.setState({ scan: Object.assign({}, this.state.scan, { open: false }) }); }
+  startRead(input) {
+    this.clearTimers();
+    const slow = this.state.scan.slow;
+    this.setScan({ step: 'reading', stage: 0, stuck: false, source: input.kind, sampleId: input.sample ? input.sample.id : '', preview: input.preview || '', formErr: '' });
+    this._timers.push(setTimeout(() => this.setScan({ stage: 1 }), 600));
+    if (!slow) this._timers.push(setTimeout(() => this.setScan({ stage: 2 }), 1200));
+    else this._timers.push(setTimeout(() => this.setScan({ stuck: true }), 1700));
+    OcrService.read(input, { slow: slow }).then((res) => {
+      this.clearTimers();
+      if (!this.state.scan.open) return;
+      if (res.manual) {
+        this.setScan({
+          step: 'review', rows: [this.newRow()], stage: 3,
+          note: 'This demo does not read photos automatically. Please type the lines you see in your photo. With a scanning service connected, this step fills in for you.'
+        });
+        return;
+      }
+      const rows = res.sample.rows.map((r) => this.newRow(r));
+      this.setScan({
+        step: 'review', rows: rows, stage: 3,
+        note: res.fallback
+          ? 'The scanning service did not answer in time, so we opened the saved copy of this sample. Please still check every line.'
+          : 'Here is what we read. Any line marked in amber was hard to read, so please check it.'
+      });
+    });
+  }
+  onFile(e) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { this.toast('Please choose a photo, such as a JPG or PNG picture.'); return; }
+    const fr = new FileReader();
+    fr.onload = () => this.startRead({ kind: 'file', preview: String(fr.result || '') });
+    fr.onerror = () => this.startRead({ kind: 'file', preview: '' });
+    fr.readAsDataURL(f);
+  }
+  editRow(id, patch) {
+    const rows = this.state.scan.rows.map((r) => (r.id === id ? Object.assign({}, r, patch, { err: '' }) : r));
+    this.setScan({ rows: rows, formErr: '' });
+  }
+  removeRow(id) { this.setScan({ rows: this.state.scan.rows.filter((r) => r.id !== id) }); }
+  addRow() { this.setScan({ rows: this.state.scan.rows.concat([this.newRow()]) }); }
+  saveScan() {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p || u.role !== 'patient') return;
+    const rows = this.state.scan.rows;
+    if (!rows.length) { this.setScan({ formErr: 'Please add at least one medicine, or press Close.' }); return; }
+    let bad = false;
+    const checked = rows.map((r) => {
+      let err = '';
+      if (!r.name.trim()) err = 'Please type the medicine name.';
+      else if (!parseTiming(r.timing)) err = 'Please enter the timing as three numbers, such as 1-0-1 (morning, afternoon, night).';
+      if (err) bad = true;
+      return Object.assign({}, r, { err: err });
+    });
+    if (bad) { this.setScan({ rows: checked, formErr: 'Please fix the lines marked in red before saving.' }); return; }
+    const data = DataSvc.ensure(p.id);
+    const now = Date.now();
+    checked.forEach((r) => {
+      const e = findMed(r.name);
+      data.meds.push({ id: uid('m'), name: r.name.trim(), strength: r.strength.trim(), t: parseTiming(r.timing), food: r.food, salt: e ? e.salt : '', addedAt: now });
+    });
+    DataSvc.save(p.id, data);
+    const high = checkWarnings(data.meds).some((w) => w.cls === 'w-high');
+    this.clearTimers();
+    this.setState({ scan: Object.assign({}, this.state.scan, { open: false }), tick: now });
+    this.toast(high ? 'Saved. Please read the red warning and speak to your doctor or pharmacist.' : 'Saved. Reminders are set for the times you confirmed.');
+  }
+
+  /* ----- view model ----- */
+  renderVals() {
+    const S = this.state; const P = this.props || {};
+    const now = Date.now();
+    const user = this.user();
+    const patient = this.patientOf(user);
+    const data = patient ? DataSvc.ensure(patient.id) : { meds: [], log: {}, alerts: [] };
+    const isPatient = !!user && user.role === 'patient';
+    const isCare = !!user && user.role === 'caregiver';
+    const view = (S.view === 'dash' && !user) ? 'landing' : S.view;
+    const calm = !!S.reduced;
+    const dk = dateKey(new Date(now));
+    const pFirst = patient ? firstName(patient.name) : 'your family member';
+
+    /* assets (set in Tweaks) */
+    const hv = String(P.heroVideoUrl || '').trim();
+    const av = String(P.authVideoUrl || '').trim();
+    const poster = String(P.posterUrl || '').trim();
+    const motif = String(P.motifUrl || '').trim();
+    const logo = String(P.logoUrl || '').trim();
+    const heroVideoOn = !!hv && !calm;
+    const a = {
+      logo: logo, noLogo: !logo,
+      heroVideo: heroVideoOn ? hv : '', poster: poster,
+      posterOnly: !heroVideoOn && !!poster,
+      heroFallback: !heroVideoOn && !poster,
+      authVideo: (av && !calm) ? av : '', motif: motif,
+      motifImg: !(av && !calm) && !!motif,
+      authFallback: !(av && !calm) && !motif
+    };
+
+    /* nav */
+    const nav = {
+      loggedOut: !user, loggedIn: !!user,
+      name: user ? user.name : '',
+      role: user ? (user.role === 'patient' ? 'Patient' : 'Caregiver') : '',
+      roleIcon: user && user.role === 'caregiver' ? '#i-users' : '#i-user'
+    };
+
+    /* landing hero preview */
+    const hero = {
+      sync: S.heroTaken ? 'Caregiver Synced · Dose logged' : 'Caregiver Synced · On Track',
+      badge: S.heroTaken ? 'Taken' : 'Due now',
+      badgeCls: S.heroTaken ? 'badge-gold' : '',
+      btnCls: S.heroTaken ? 'btn-ok' : 'btn-navy',
+      taken: !!S.heroTaken,
+      btnLabel: S.heroTaken ? 'Taken. Well done.' : 'Mark as Taken',
+      toggle: () => this.setState({ heroTaken: !this.state.heroTaken })
+    };
+    const motion = {
+      calm: calm ? '1' : '0',
+    };
+
+    /* auth panels */
+    const auth = view === 'login'
+      ? { titleA: 'Welcome', titleB: 'back.', lead: 'Your medicines, and the people who care about you, are waiting.' }
+      : { titleA: 'Begin your', titleB: 'care circle.', lead: 'Create an account as a patient or a caregiver. Patients receive a pairing code, so family can follow along.' };
+    const cf = S.cf; const lf = S.lf;
+    const cfV = {
+      isPatient: cf.role === 'patient', isCaregiver: cf.role === 'caregiver',
+      name: cf.name, contact: cf.contact, pass: cf.pass, code: cf.code,
+      pwType: cf.show ? 'text' : 'password', showing: !!cf.show,
+      eye: cf.show ? '#i-eye-off' : '#i-eye', showLabel: cf.show ? 'Hide Password' : 'Show Password'
+    };
+    const lfV = {
+      contact: lf.contact, pass: lf.pass, remember: !!lf.remember,
+      pwType: lf.show ? 'text' : 'password', showing: !!lf.show,
+      eye: lf.show ? '#i-eye-off' : '#i-eye', showLabel: lf.show ? 'Hide Password' : 'Show Password'
+    };
+    const welcome = {
+      on: !!S.welcome && isPatient, off: !(S.welcome && isPatient),
+      first: user ? firstName(user.name) : '', code: user && user.code ? user.code : ''
+    };
+
+    /* dashboard: slots */
+    const raw = SLOTS.map((def) => ({ def: def, st: slotStatus(data, dk, def, now) }));
+    let nextSlot = raw.find((x) => x.st.status === 'due' || x.st.status === 'bad') || raw.find((x) => x.st.status === 'up') || null;
+    const slotTimeMs = (def) => slotDate(dk, def).getTime();
+    const slots = raw.map((x) => {
+      const def = x.def, st = x.st, S2 = STATUS[st.status];
+      const isNext = !!nextSlot && nextSlot.def.key === def.key;
+      let detail = '';
+      if (st.status === 'ok' && st.entry) detail = (st.entry.late ? 'Taken late at ' : 'Taken at ') + clock(st.entry.at);
+      else if (st.status === 'bad') detail = isPatient ? 'Not marked yet. If you have taken it, please press Mark as Taken.' : 'Not marked as taken. The alert went out after the 30-minute grace period.';
+      const items = st.items.map((m) => ({ name: m.name, strength: m.strength, food: m.food }));
+      return {
+        label: def.label, time: fmt12(new Date(slotTimeMs(def))), icon: def.icon,
+        moonCls: def.moon ? 'moon' : '',
+        statusCls: S2.cls, statusIcon: S2.icon, statusLabel: S2.label,
+        items: items, empty: st.status === 'na', detail: detail,
+        showTake: isPatient && (st.status === 'due' || st.status === 'bad' || (st.status === 'up' && isNext)),
+        showSpeak: isPatient && items.length > 0,
+        canTake: st.status === 'due' || st.status === 'bad' || st.status === 'up',
+        isDone: st.status === 'ok',
+        speaking: S.speaking === def.key,
+        speakLabel: S.speaking === def.key ? 'Stop reading' : 'Read aloud',
+        take: () => this.take(def.key),
+        speak: () => this.speak(def.key, items, def.key)
+      };
+    });
+
+    /* next dose card */
+    const anyMeds = data.meds.length > 0;
+    let next;
+    if (nextSlot) {
+      const def = nextSlot.def, st = nextSlot.st;
+      const items = st.items.map((m) => ({ name: m.name, strength: m.strength, food: m.food }));
+      const T = slotTimeMs(def);
+      let when = '';
+      if (st.status === 'due') when = 'It is time to take your ' + def.label.toLowerCase() + ' medicines.';
+      else if (st.status === 'bad') when = 'This dose is late. Please take it now if you have not.';
+      else {
+        const mins = Math.max(1, Math.round((T - now) / 60000));
+        const h = Math.floor(mins / 60), m = mins % 60;
+        when = 'In ' + (h ? h + ' hour' + (h === 1 ? '' : 's') + (m ? ' ' : '') : '') + (m ? m + ' minute' + (m === 1 ? '' : 's') : '');
+      }
+      next = {
+        has: true, done: false, icon: def.icon,
+        kicker: st.status === 'bad' ? 'Overdue dose' : st.status === 'due' ? 'Due now' : 'Next dose',
+        time: fmt12(new Date(T)), when: when, items: items,
+        speaking: S.speaking === 'next', speakLabel: S.speaking === 'next' ? 'Stop reading' : 'Read aloud',
+        take: () => this.take(def.key),
+        speak: () => this.speak('next', items, def.key)
+      };
+    } else {
+      next = {
+        has: false, done: anyMeds, icon: '#i-check',
+        kicker: anyMeds ? 'Today' : 'Welcome',
+        time: anyMeds ? 'All done' : 'No medicines yet',
+        when: anyMeds ? 'There is nothing more to take today.' : 'Scan a prescription below to set your reminders.',
+        items: [], speaking: false, speakLabel: 'Read aloud', take: () => {}, speak: () => {}
+      };
+    }
+
+    /* warnings, alerts, medicines */
+    const warnings = checkWarnings(data.meds);
+    const channelState = Object.assign({ dashboard: true, email: true, sms: true, whatsapp: false }, (user && user.channels) || {});
+    const sentVia = CHANNELS.filter((c) => channelState[c.key]).map((c) => c.label);
+    const alerts = isCare ? data.alerts.filter((al) => !al.resolved).map((al) => {
+      const def = SLOTS.find((s) => s.key === al.slot);
+      return {
+        title: pFirst + ' has not taken the ' + def.label.toLowerCase() + ' dose',
+        text: 'It was due at ' + fmt12(slotDate(al.date, def)) + '. More than ' + GRACE_MIN + ' minutes have passed.' + (al.simulated ? ' (Demo alert)' : ''),
+        meta: 'Alert sent: ' + joinNames(sentVia) + (channelState.email || channelState.sms || channelState.whatsapp ? ' (simulated in this demo).' : '.'),
+        ack: () => this.ack(al.id)
+      };
+    }) : [];
+    const meds = data.meds.map((m) => ({
+      name: m.name, strength: m.strength, salt: m.salt ? 'Generic: ' + m.salt : 'Generic salt not matched',
+      chips: SLOTS.filter((s) => m.t && m.t[s.key]).map((s) => ({ cls: '', icon: s.icon, label: s.label })),
+      food: m.food, canRemove: isPatient, removeLabel: 'Remove ' + m.name,
+      remove: () => this.removeMed(m.id)
+    }));
+
+    /* 7-day tracker */
+    let T = 0, M = 0;
+    const wk = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now); d.setDate(d.getDate() - i);
+      const ds = dayStats(data, dateKey(d), now);
+      T += ds.taken; M += ds.missed;
+      const done = ds.taken + ds.missed;
+      const pct = done ? Math.round((ds.taken / done) * 100) : null;
+      const full = wk[d.getDay()];
+      days.push({
+        label: full.slice(0, 3), sub: i === 0 ? 'Today' : d.getDate() + ' ' + mon[d.getMonth()],
+        pctLabel: pct === null ? '—' : pct + '%',
+        h: pct === null ? 6 : Math.max(pct, 10),
+        cls: pct === null ? 'bar-empty' : ds.missed ? 'bar-warn' : 'bar-ok',
+        aria: done || ds.pend ? full + ': ' + ds.taken + ' of ' + (done + ds.pend) + ' doses taken' + (ds.missed ? ', ' + ds.missed + ' missed' : '') + '.' : full + ': no doses scheduled.',
+        dots: ds.dots.map((dt) => ({
+          cls: 'dd-' + dt.k, icon: dt.k === 'ok' ? '#i-check' : dt.k === 'bad' ? '#i-x' : '#i-clock',
+          title: dt.slot.label + ': ' + (dt.k === 'ok' ? 'taken' : dt.k === 'bad' ? 'missed' : 'still to come')
+        }))
+      });
+    }
+    const track = {
+      days: days, overall: T + M ? Math.round((T / (T + M)) * 100) : 0,
+      summary: T + M === 0 ? 'Your 7-day record appears here once medicines are added.'
+        : T + ' of ' + (T + M) + ' scheduled doses taken. ' + (M ? M + ' missed dose' + (M === 1 ? '' : 's') + ' shown in red.' : 'No doses missed. Wonderful.')
+    };
+
+    /* caregiver headline */
+    const overdue = raw.filter((x) => x.st.status === 'bad');
+    const careHeadline = !anyMeds ? 'No medicines yet' : overdue.length ? 'A dose needs attention' : 'On track today';
+    const careSub = !anyMeds ? pFirst + ' has not added any medicines yet.'
+      : overdue.length ? pFirst + ' has not marked the ' + joinNames(overdue.map((x) => x.def.label.toLowerCase())) + ' dose as taken.'
+      : nextSlot ? 'Everything so far is taken. Next: ' + nextSlot.def.label.toLowerCase() + ', ' + fmt12(new Date(slotTimeMs(nextSlot.def))) + '.'
+      : 'All of today\'s doses are taken.';
+    const hr = new Date(now).getHours();
+    const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    const d = {
+      isPatient: isPatient, isCare: isCare,
+      roleIcon: isCare ? '#i-users' : '#i-user',
+      dateLine: new Date(now).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }),
+      headline: user ? (isPatient ? greet + ', ' + firstName(user.name) + '.' : 'Hello, ' + firstName(user.name) + '.') : '',
+      sub: isPatient ? 'Here is what to take today. One tap on Mark as Taken is all we need.' : 'You are following ' + (patient ? patient.name : 'a patient') + '. Everything below updates live.',
+      code: user && user.code ? user.code : '',
+      patientName: patient ? patient.name : 'Not linked', patientFirst: pFirst,
+      split: isCare && !!S.split, splitLabel: S.split ? 'Hide split screen' : 'Show split screen',
+      careHeadline: careHeadline, careSub: careSub,
+      medsTitle: isPatient ? 'Your medicines' : pFirst + '\'s medicines',
+      noMeds: !anyMeds
+    };
+
+    /* scan sheet */
+    const sc = S.scan;
+    const sample = SAMPLES.find((x) => x.id === sc.sampleId) || null;
+    const scanRows = sc.rows.map((r, i) => {
+      const t = parseTiming(r.timing); const e = findMed(r.name);
+      const chips = t ? SLOTS.filter((s) => t[s.key]).map((s) => ({ cls: '', icon: s.icon, label: s.label })) : [];
+      chips.push({ cls: e ? '' : 'off', icon: '#i-pill', label: e ? 'Generic: ' + e.salt : (r.name.trim() ? 'Generic salt not matched' : 'Generic salt shows here') });
+      return {
+        n: i + 1, cls: r.low ? 'low' : '', low: !!r.low, good: !r.low && sc.source === 'sample',
+        idName: 'rn-' + r.id, idStrength: 'rs-' + r.id, idTiming: 'rt-' + r.id,
+        name: r.name, strength: r.strength, timing: r.timing,
+        onName: (e2) => this.editRow(r.id, { name: e2.target.value, low: false }),
+        onStrength: (e2) => this.editRow(r.id, { strength: e2.target.value, low: false }),
+        onTiming: (e2) => this.editRow(r.id, { timing: e2.target.value, low: false }),
+        chips: chips, badTiming: !!r.timing.trim() && !t,
+        foods: FOODS.map((f) => ({ label: f, on: r.food === f, pick: () => this.editRow(r.id, { food: f }) })),
+        err: r.err, removeLabel: 'Remove medicine ' + (i + 1),
+        remove: () => this.removeRow(r.id)
+      };
+    });
+    const stageLabels = ['Preparing the photo', sc.stuck ? 'Scanning service is slow. Using the saved copy.' : 'Reading the medicine names', 'Matching timings such as 1-0-1'];
+    const sheetOpen = !!sc.open && isPatient;
+    const scan = {
+      open: () => this.openScan(), manual: () => this.openManual(), close: () => this.closeScan(),
+      isOpen: sheetOpen,
+      kicker: sc.source === 'manual' ? 'Add a medicine' : 'Prescription scan',
+      title: sc.step === 'choose' ? 'Choose a prescription' : sc.step === 'reading' ? 'Reading your prescription' : (sc.source === 'manual' ? 'Add a medicine' : 'Please check every line'),
+      lead: sc.step === 'choose' ? 'Pick a sample, or upload a photo. You will review everything before it is saved.'
+        : sc.step === 'reading' ? 'This takes a few seconds.'
+        : 'Fix anything that looks wrong. Handwriting is easy to misread, so you always have the final say.',
+      stepChoose: sc.step === 'choose', stepReading: sc.step === 'reading', stepReview: sc.step === 'review',
+      samples: SAMPLES.map((s) => ({
+        title: s.title, desc: s.desc, header: s.header, lines: s.lines.map((t) => ({ t: t })),
+        pick: () => this.startRead({ kind: 'sample', sample: s })
+      })),
+      onFile: (e2) => this.onFile(e2),
+      slow: !!sc.slow, toggleSlow: () => this.setScan({ slow: !this.state.scan.slow }),
+      readingTitle: 'Reading the prescription…',
+      stages: stageLabels.map((label, i) => ({ label: label, cls: i === sc.stage ? 'on' : '', vis: i < sc.stage ? '' : 'hid' })),
+      note: sc.note,
+      isPaper: !!sample && sc.source === 'sample', paperHeader: sample ? sample.header : '',
+      paperLines: sample ? sample.lines.map((t) => ({ t: t })) : [],
+      preview: sc.source === 'file' ? sc.preview : '',
+      rows: scanRows,
+      addRow: () => this.addRow(),
+      warnings: checkWarnings(data.meds.concat(sc.rows.filter((r) => r.name.trim()).map((r) => ({ name: r.name })))),
+      formErr: sc.formErr,
+      save: () => this.saveScan(),
+      back: () => (sc.source === 'manual' ? this.closeScan() : this.setScan({ step: 'choose', formErr: '' }))
+    };
+
+    return {
+      theme: {
+        mode: S.theme === 'dark' ? 'dark' : 'light', isDark: S.theme === 'dark',
+        label: S.theme === 'dark' ? 'Light mode' : 'Dark mode',
+        icon: S.theme === 'dark' ? '#i-sun' : '#i-moon',
+        toggle: () => this.toggleTheme()
+      },
+      fb: {
+        stars: [1, 2, 3, 4, 5].map((n) => ({ on: S.fbRate === n, cls: S.fbRate >= n ? 'on' : '', label: n + (n === 1 ? ' star' : ' stars'), pick: () => this.setState({ fbRate: n }) })),
+        name: S.fbName || '', text: S.fbText || '', onName: (e) => this.setState({ fbName: e.target.value }), onText: (e) => this.setState({ fbText: e.target.value }),
+        send: (e) => this.sendFb(e), disabled: !(S.fbRate && (S.fbText || '').trim()),
+        status: S.fbRate ? ((S.fbText || '').length + ' / 160') : 'Choose a star rating first.',
+        empty: !(S.fbNotes || []).length,
+        notes: (S.fbNotes || []).map((n) => ({ name: n.name, text: n.text, rating: n.rating, stars: Array.from({ length: n.rating }, (_, k) => ({ k: k })) }))
+      },
+      a: a, nav: nav, hero: hero, motion: motion, auth: auth, welcome: welcome,
+      v: { landing: view === 'landing', auth: view === 'create' || view === 'login', create: view === 'create', login: view === 'login', dash: view === 'dash' },
+      cf: cfV, ce: S.ce || {}, lf: lfV, le: S.le || {},
+      goHome: () => this.goHome(), goLogin: () => this.goLogin(), goCreate: () => this.goCreate(), goAbout: () => this.goSection('about'), goFeedback: () => this.goSection('feedback'),
+      requestLogout: () => this.requestLogout(),
+      pickPatient: () => this.setCf({ role: 'patient' }),
+      pickCaregiver: () => this.setCf({ role: 'caregiver' }),
+      onCName: (e) => this.setCf({ name: e.target.value }),
+      onCContact: (e) => this.setCf({ contact: e.target.value }),
+      onCPass: (e) => this.setCf({ pass: e.target.value }),
+      onCCode: (e) => this.setCf({ code: e.target.value }),
+      toggleCPw: () => this.setCf({ show: !this.state.cf.show }),
+      submitCreate: (e) => this.submitCreate(e),
+      copyCode: () => this.copyCode(), finishWelcome: () => this.finishWelcome(),
+      onLContact: (e) => this.setLf({ contact: e.target.value }),
+      onLPass: (e) => this.setLf({ pass: e.target.value }),
+      toggleLPw: () => this.setLf({ show: !this.state.lf.show }),
+      toggleRemember: () => this.setLf({ remember: !this.state.lf.remember }),
+      submitLogin: (e) => this.submitLogin(e),
+      fillPatient: () => this.fillDemo('patient'), fillCaregiver: () => this.fillDemo('caregiver'),
+      d: d, alerts: alerts, warnings: warnings, slots: slots, next: next,
+      langs: LANGS.map((l) => ({ label: l.label, on: S.lang === l.id, pick: () => { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } this.setState({ lang: l.id, speaking: null }); } })),
+      scan: scan, meds: meds, track: track,
+      copySummary: () => this.copySummary(track),
+      channels: CHANNELS.map((c) => ({ label: c.label, on: !!channelState[c.key], toggle: () => this.toggleChannel(c.key) })),
+      simulate: () => this.simulate(), toggleSplit: () => this.setState({ split: !this.state.split }), resetDemo: () => this.resetDemo(),
+      showLogout: !!S.showLogout && isPatient,
+      stayLoggedIn: () => this.setState({ showLogout: false }), confirmLogout: () => this.doLogout(),
+      toast: { has: !!S.toast, text: S.toast }
+    };
+  }
+}
+
+</script>
+</body>
+</html>
