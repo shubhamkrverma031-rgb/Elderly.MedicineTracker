@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Medication Adherence Companion</title>
+<script type="module" src="./lib/supabaseClient.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -58,13 +59,13 @@ em{font-style:italic}
 
 /* ---------- nav ---------- */
 .nav-wrap{position:sticky;top:0;z-index:60;padding:16px 24px 0}
-.nav{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 20px;border-radius:999px;background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(11,25,44,.1);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 12px 40px -14px rgba(11,25,44,.25)}
+.nav{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 20px;border-radius:999px;background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(11,25,44,.1);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 12px 40px -14px rgba(11,25,44,.25)}
 .brand{display:flex;align-items:center;gap:12px;min-height:52px;text-align:left;border-radius:999px}
 .brand-mark{width:44px;height:44px;color:var(--navy)}
 .brand-img{width:44px;height:44px;object-fit:contain;border-radius:12px}
 .brand-name{font-size:20px;line-height:1.1;font-weight:600}
 .brand-name em{color:var(--gold-ink);font-weight:500}
-.nav-actions{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.nav-actions{display:flex;min-width:0;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
 .nav-link{min-height:52px;padding:0 16px;border-radius:999px;font-weight:700;font-size:18px;color:var(--navy);background:none;border:0;cursor:pointer;transition:background .25s,color .25s}
 .nav-link:hover{background:rgba(184,148,82,.18)}
 .nav-ico{width:52px;height:52px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--navy);background:rgba(255,255,255,.55);transition:background .25s,transform .25s;flex:none}
@@ -72,6 +73,7 @@ em{font-style:italic}
 [data-theme="dark"] .nav-link,[data-theme="dark"] .nav-ico{color:#F4F0E6}
 [data-theme="dark"] .nav-ico{background:rgba(255,255,255,.06)}
 @media (max-width:1100px){.nav-link{display:none}}
+@media (min-width:701px) and (max-width:1100px){.nav{border-radius:28px}.nav-actions{gap:8px}}
 .who{display:flex;align-items:center;gap:12px;padding-right:4px}
 .who-name{font-weight:700;font-size:18px;line-height:1.2}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;letter-spacing:.02em}
@@ -117,7 +119,10 @@ em{font-style:italic}
 .fcap.f3{right:10%;bottom:20%;width:58px;height:24px;transform:translateZ(150px) rotate(-12deg);animation-delay:-5s;background:linear-gradient(90deg,#D8BC82 0 50%,#B89452 50% 100%)}
 @keyframes fl{from{translate:0 -8px}to{translate:0 10px}}
 .glass{position:absolute;background:rgba(255,255,255,.9);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(184,148,82,.45),0 30px 60px -18px rgba(11,25,44,.6);color:var(--navy)}
-.dose-prev{left:0;bottom:2%;z-index:10;width:min(350px,86%);padding:22px 22px 20px;border-radius:28px;background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateZ(240px);display:grid;gap:10px}
+.dose-prev-positioner{position:absolute;left:0;bottom:2%;z-index:10;width:min(350px,86%);transform:translateZ(240px)}
+.dose-prev{position:relative;overflow:hidden;width:100%;height:259.4px;min-height:259.4px;padding:0;border-radius:28px;background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;display:block}
+.dose-prev-vignette{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 52%,rgba(11,25,44,.28) 100%),linear-gradient(to top,rgba(11,25,44,.58),transparent 42%)}
+.dose-prev-cta{position:absolute;bottom:18px;left:18px;right:18px;z-index:2}
 .dp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .slot-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
 .slot-badge .ic{color:var(--gold-ink)}
@@ -220,9 +225,6 @@ em{font-style:italic}
 .chk .ic{opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s}
 .chk-row[aria-checked="true"] .chk{background:var(--navy)}
 .chk-row[aria-checked="true"] .chk .ic{opacity:1;transform:none}
-.demo-strip{display:grid;gap:12px;margin-top:6px;padding:18px 20px;border-radius:24px;background:#F6EEDC;border:1px dashed rgba(184,148,82,.9)}
-.demo-strip .row{display:flex;flex-wrap:wrap;gap:12px}
-.demo-t{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:16px;color:var(--gold-ink)}
 .link-btn{font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--gold);text-decoration-thickness:2px;min-height:44px;padding:0 4px;border-radius:8px}
 .code-box{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 26px;border-radius:26px;background:var(--navy);color:#fff;box-shadow:0 0 0 1px var(--gold),var(--sh-1)}
 .code-big{font-size:clamp(34px,4vw,46px);letter-spacing:.08em;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
@@ -283,12 +285,14 @@ em{font-style:italic}
 .take-sm{min-height:64px;border-radius:20px;background:var(--navy);color:#fff;font-weight:800;font-size:20px;display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:transform .25s,box-shadow .25s}
 .take-sm:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--gold),0 16px 28px -12px rgba(11,25,44,.6)}
 .take-sm:active{transform:scale(.98)}
-.speak{min-height:56px;border-radius:20px;border:1.5px solid var(--line-strong);background:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:border-color .2s,background .2s}
+.speak{min-height:56px;border-radius:20px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-size:18px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:border-color .2s,background .2s}
 .speak:hover{border-color:var(--gold);background:#FBF8F1}
 .speak[aria-pressed="true"]{background:#F6EEDC;border-color:var(--gold-ink)}
 .speak-dark{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
 .speak-dark:hover{background:rgba(255,255,255,.1);border-color:var(--gold-soft)}
 .speak-dark[aria-pressed="true"]{background:rgba(227,203,152,.2);border-color:var(--gold-soft)}
+.browser-alert-control{display:grid;gap:8px;flex:1 1 320px}
+.browser-alert-status{margin:0;line-height:1.45}
 .meds{display:grid;gap:14px}
 .med{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 24px;border-radius:24px;background:#fff;border:1px solid var(--line)}
 .med b{font-size:20px;display:block}
@@ -323,8 +327,6 @@ em{font-style:italic}
 .legend{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px;color:var(--ink-2);font-size:17px;align-items:center;justify-content:space-between}
 .legend .lg{display:flex;flex-wrap:wrap;gap:12px 22px}
 .legend span.k{display:inline-flex;align-items:center;gap:8px}
-.presenter{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:26px;border:1px dashed rgba(184,148,82,.9);background:rgba(246,238,220,.6)}
-.presenter .t{font-weight:800;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
 .channels{display:flex;flex-wrap:wrap;gap:10px}
 .split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
 .phone{border-radius:48px;background:var(--navy);padding:14px;box-shadow:0 0 0 1px var(--gold),var(--sh-2);position:sticky;top:104px}
@@ -344,9 +346,6 @@ em{font-style:italic}
 .modal .btn{min-height:68px;font-size:21px}
 .sheet{width:min(100%,1080px);background:var(--alabaster);border-radius:40px;padding:clamp(22px,3.4vw,44px);display:grid;gap:24px;box-shadow:0 0 0 1px var(--gold),0 50px 100px -30px rgba(0,0,0,.7);animation:viewIn .45s cubic-bezier(.2,.8,.2,1) both;align-self:start;margin:24px 0}
 .sheet-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
-.sample{display:grid;gap:12px;text-align:left;padding:18px;border-radius:26px;background:#fff;border:1.5px solid var(--line);transition:transform .3s,border-color .3s,box-shadow .3s}
-.sample:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:var(--sh-1)}
 .paper{position:relative;border-radius:10px;background:#FFFEFA;border:1px solid #E6DEC9;padding:18px 18px 14px;min-height:190px;box-shadow:0 14px 24px -16px rgba(11,25,44,.5);font-family:'Caveat',cursive;font-size:23px;line-height:1.25;color:#1C2A56;overflow:hidden}
 .paper::after{content:"SAMPLE";position:absolute;right:-18px;top:18px;transform:rotate(24deg);border:2px solid rgba(184,148,82,.8);color:rgba(107,77,23,.8);padding:0 18px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:800;letter-spacing:.2em}
 .paper .hd{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:#5A6376;letter-spacing:.04em;border-bottom:1px solid #E6DEC9;padding-bottom:8px;margin-bottom:8px}
@@ -399,15 +398,15 @@ em{font-style:italic}
 [data-theme="dark"] .chip,[data-theme="dark"] .showpw,[data-theme="dark"] .speak{background:rgba(255,255,255,.05)}
 [data-theme="dark"] .chip[aria-pressed="true"]{background:#E3CB98;color:#0B192C;border-color:#E3CB98}
 [data-theme="dark"] .lang .chip[aria-pressed="true"]{background:#E3CB98!important;color:#0B192C!important;border-color:#E3CB98!important}
+[data-theme="dark"] .speak{color:#F4F0E6;border-color:rgba(255,255,255,.6)}
 [data-theme="dark"] .showpw:hover,[data-theme="dark"] .speak:hover{background:rgba(227,203,152,.12)}
 [data-theme="dark"] .speak[aria-pressed="true"]{background:rgba(227,203,152,.2);border-color:#E3CB98}
 [data-theme="dark"] .speak-dark{background:transparent}
-[data-theme="dark"] .card,[data-theme="dark"] .feat,[data-theme="dark"] .auth-card,[data-theme="dark"] .slot,[data-theme="dark"] .med,[data-theme="dark"] .modal,[data-theme="dark"] .sample,[data-theme="dark"] .rrow,[data-theme="dark"] .mini{background:var(--porcelain)}
+[data-theme="dark"] .card,[data-theme="dark"] .feat,[data-theme="dark"] .auth-card,[data-theme="dark"] .slot,[data-theme="dark"] .med,[data-theme="dark"] .modal,[data-theme="dark"] .rrow{background:var(--porcelain)}
 [data-theme="dark"] .card-flat{background:rgba(255,255,255,.04)}
 [data-theme="dark"] .feat-ic{box-shadow:0 0 0 5px rgba(184,148,82,.18),0 0 0 6px rgba(184,148,82,.7);color:#E3CB98}
 [data-theme="dark"] .feat-n{color:rgba(227,203,152,.4)}
-[data-theme="dark"] .disc,[data-theme="dark"] .presenter,[data-theme="dark"] .demo-strip{background:rgba(184,148,82,.12);color:#F1E3C0}
-[data-theme="dark"] .demo-strip p{color:#F1E3C0!important}
+[data-theme="dark"] .disc{background:rgba(184,148,82,.12);color:#F1E3C0}
 [data-theme="dark"] .band-in{box-shadow:0 0 0 1px rgba(184,148,82,.5),var(--sh-2)}
 [data-theme="dark"] .inp{background:#0B1729;color:#F4F0E6}
 [data-theme="dark"] .inp::placeholder{color:#A3AFC3;opacity:1}
@@ -482,7 +481,7 @@ em{font-style:italic}
 .hero{padding-top:32px;gap:36px}
 .roles{grid-template-columns:1fr}
 .scene{height:560px}
-.dose-prev{width:92%}
+.dose-prev-positioner{width:92%}
 .days .d-sub{display:none}
 .dd{width:22px;height:22px}
 .dd .ic{width:12px;height:12px}
@@ -491,7 +490,7 @@ em{font-style:italic}
 .card{padding:24px}
 }
 @media (min-width:701px) and (max-width:1440px){
-body{font-size:16px}
+body{font-size:18px}
 .nav-wrap{padding:12px 20px 0}
 .nav{max-width:1180px}
 .brand-name{font-size:18px}
@@ -526,7 +525,7 @@ body{font-size:16px}
 .card-flat{padding:24px}
 }
 @media (max-width:700px){
-body{font-size:16px}
+body{font-size:18px}
 .nav-wrap{padding:8px 8px 0}
 .nav{padding:8px 8px 8px 12px}
 .brand-mark,.brand-img{width:38px;height:38px}
@@ -546,7 +545,8 @@ body{font-size:16px}
 .trust-row li{font-size:15px}
 .scene{height:360px}
 .stage{transform-style:flat;transform:scale(.82) rotateX(var(--rx)) rotateY(var(--ry))}
-.dose-prev{left:0;padding:16px;width:100%;border-radius:22px;transform:scale(1.12);transform-origin:center}
+.dose-prev-positioner{left:0;width:100%;transform:scale(1.12);transform-origin:center}
+.dose-prev{border-radius:22px}
 .dp-line{font-size:15px}
 .dp-sub,.slot-badge,.sync{font-size:14px}
 .sync{padding:8px 10px;right:5%;max-width:calc(100% - 24px);gap:8px;font-size:12px;transform:translateZ(80px)}
@@ -615,6 +615,7 @@ body{font-size:16px}
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+:where(p,li,label,input,select,textarea,small,.muted,.sub,.eyebrow,.badge,.tchip,.slot-time,.d-sub,.d-label,.d-pct,.legend,.btn,.chip,.nav-link,.foot,.disc,.fb-in,.lbl,.inp,.speak,.status,.take,.take-sm,.next-meds span,.role-card span.rs,.pair small,.st,.dp-sub,.trust-row li,.showpw,.link-btn){font-size:max(18px,1em)!important}
 </style>
 </helmet>
 
@@ -663,15 +664,13 @@ body{font-size:16px}
 <header class="nav-wrap">
   <nav class="nav" aria-label="Main navigation">
     <button type="button" class="brand" onClick="{{ goHome }}" aria-label="Medication Adherence Companion, go to home">
-      <sc-if value="{{ a.logo }}" hint-placeholder-val="{{ false }}"><img class="brand-img" src="{{ a.logo }}" alt=""></sc-if>
+      <sc-if value="{{ a.logo }}" hint-placeholder-val="{{ false }}"><img class="brand-img" data-src="{{ a.logo }}" alt=""></sc-if>
       <sc-if value="{{ a.noLogo }}" hint-placeholder-val="{{ true }}"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#brand-mark"></use></svg></sc-if>
       <span class="brand-name serif">Medication Adherence <em>Companion</em></span>
     </button>
     <div class="nav-actions">
       <button type="button" class="nav-link" onClick="{{ goAbout }}">About</button>
-      <button type="button" class="nav-link" onClick="{{ goFeedback }}">Feedback</button>
-      <a class="nav-ico" href="mailto:?subject=Feedback%20for%20Medication%20Adherence%20Companion" aria-label="Send us an email" title="Email us"><svg class="ic" aria-hidden="true"><use href="#i-mail"></use></svg></a>
-      <button type="button" class="theme-toggle" aria-pressed="{{ theme.isDark }}" onClick="{{ theme.toggle }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ theme.icon }}"></use></svg><span class="tt">{{ theme.label }}</span></button>
+      <button type="button" class="theme-toggle" aria-pressed="{{ theme.isDark }}" onClick="{{ theme.toggle }}"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ theme.icon }}"></use></svg><span class="tt">{{ theme.label }}</span></button>
       <sc-if value="{{ nav.loggedOut }}" hint-placeholder-val="{{ true }}">
         <button type="button" class="btn btn-ghost" onClick="{{ goLogin }}">Log In</button>
         <button type="button" class="btn btn-navy" onClick="{{ goCreate }}">Create Account</button>
@@ -679,7 +678,7 @@ body{font-size:16px}
       <sc-if value="{{ nav.loggedIn }}" hint-placeholder-val="{{ false }}">
         <div class="who">
           <span class="who-name">{{ nav.name }}</span>
-          <span class="badge"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ nav.roleIcon }}"></use></svg>{{ nav.role }}</span>
+          <span class="badge"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ nav.roleIcon }}"></use></svg>{{ nav.role }}</span>
         </div>
         <button type="button" class="btn btn-ghost" onClick="{{ requestLogout }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-logout"></use></svg>Log Out</button>
       </sc-if>
@@ -717,17 +716,8 @@ body{font-size:16px}
     </div>
 
     <sc-if value="{{ scan.stepChoose }}" hint-placeholder-val="{{ true }}">
-      <div class="samples">
-        <sc-for list="{{ scan.samples }}" as="sm" hint-placeholder-count="3">
-          <button type="button" class="sample" onClick="{{ sm.pick }}">
-            <div class="paper" aria-hidden="true"><p class="hd">{{ sm.header }}</p><p class="rx serif">℞</p><sc-for list="{{ sm.lines }}" as="ln" hint-placeholder-count="3"><p class="l">{{ ln.t }}</p></sc-for></div>
-            <strong style="font-size:20px">{{ sm.title }}</strong>
-            <span class="muted" style="font-size:17px">{{ sm.desc }}</span>
-          </button>
-        </sc-for>
-      </div>
-      <label class="upload"><svg class="ic ic-xl" aria-hidden="true" style="color:var(--gold-ink)"><use href="#i-upload"></use></svg><span><strong style="font-size:20px;display:block">Upload a photo of a prescription</strong><span class="muted" style="font-size:17px">Choose a clear photo from your phone or computer.</span></span><input type="file" accept="image/*" onChange="{{ scan.onFile }}"></label>
-      <button type="button" class="chk-row" role="checkbox" aria-checked="{{ scan.slow }}" onClick="{{ scan.toggleSlow }}"><span class="chk"><svg class="ic ic-sm" aria-hidden="true" style="stroke-width:3"><use href="#i-check"></use></svg></span><span><strong>Demo: pretend the scanning service is slow</strong><br><span class="muted" style="font-size:17px">Shows the saved-copy fallback that protects a live presentation.</span></span></button>
+      <label class="upload"><svg class="ic ic-xl" aria-hidden="true" style="color:var(--gold-ink)"><use href="#i-upload"></use></svg><span><strong style="font-size:20px;display:block">Upload a photo of a prescription</strong><span class="muted" style="font-size:17px">Choose a clear photo from your phone or computer.</span><span class="muted" style="font-size:15px;display:block;margin-top:6px">The compressed photo is sent to Google Gemini. Medicines save automatically; you can edit any line afterward. This is not medical advice.</span></span><input type="file" accept="image/*,.heic,.heif,application/pdf" onChange="{{ scan.onFile }}"></label>
+      <button type="button" class="btn btn-ghost btn-lg btn-block" onClick="{{ scan.manual }}"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg>Enter medicine details manually</button>
     </sc-if>
 
     <sc-if value="{{ scan.stepReading }}" hint-placeholder-val="{{ false }}">
@@ -740,12 +730,34 @@ body{font-size:16px}
       </div>
     </sc-if>
 
+    <sc-if value="{{ scan.stepSaved }}" hint-placeholder-val="{{ false }}">
+      <div class="card-flat" role="status" aria-live="polite" style="display:grid;gap:16px">
+        <div class="warn w-info" style="margin:0"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-check"></use></svg><div><p class="warn-title">Prescription saved</p><p>{{ scan.savedSummary }}</p></div></div>
+        <ul class="dose-list">
+          <sc-for list="{{ scan.savedMedicines }}" as="saved"><li>{{ saved.name }} <span>{{ saved.status }}</span></li></sc-for>
+        </ul>
+        <div class="btn-row">
+          <button type="button" class="btn btn-navy btn-lg" onClick="{{ scan.editSaved }}">Edit / Fix a line</button>
+          <button type="button" class="btn btn-ghost btn-lg" onClick="{{ scan.close }}">Close</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ scan.stepError }}" hint-placeholder-val="{{ false }}">
+      <div class="warn w-info" role="alert" aria-live="assertive"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-info"></use></svg><p>{{ scan.error }}</p></div>
+      <sc-if value="{{ scan.preview }}" hint-placeholder-val="{{ false }}"><img data-src="{{ scan.preview }}" alt="Uploaded prescription photo retained for retry" style="width:100%;max-height:360px;object-fit:contain;border-radius:20px;border:1px solid var(--line);background:#fff"></sc-if>
+      <div class="btn-row">
+        <button type="button" class="btn btn-navy btn-lg" disabled="{{ scan.saving }}" onClick="{{ scan.retry }}"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg>Try Again</button>
+        <button type="button" class="btn btn-ghost btn-lg" onClick="{{ scan.manual }}"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg>Enter Manually</button>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ scan.stepReview }}" hint-placeholder-val="{{ false }}">
       <sc-if value="{{ scan.note }}" hint-placeholder-val="{{ false }}"><div class="warn w-info" role="status"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-info"></use></svg><p>{{ scan.note }}</p></div></sc-if>
       <div class="review">
         <div>
-          <sc-if value="{{ scan.isPaper }}" hint-placeholder-val="{{ true }}"><div class="paper" aria-label="The prescription you chose"><p class="hd">{{ scan.paperHeader }}</p><p class="rx serif">℞</p><sc-for list="{{ scan.paperLines }}" as="pl" hint-placeholder-count="4"><p class="l">{{ pl.t }}</p></sc-for></div></sc-if>
-          <sc-if value="{{ scan.preview }}" hint-placeholder-val="{{ false }}"><img src="{{ scan.preview }}" alt="Your uploaded prescription" style="width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh-1);object-fit:contain;background:#fff"></sc-if>
+          <sc-if value="{{ scan.preview }}" hint-placeholder-val="{{ false }}"><img data-src="{{ scan.preview }}" alt="Your uploaded prescription" style="width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh-1);object-fit:contain;background:#fff"></sc-if>
+          <sc-if value="{{ scan.manualReview }}" hint-placeholder-val="{{ false }}"><div class="card-flat"><p style="font-size:20px;font-weight:700">Review the medicine details</p><p class="muted">Confirm the medicine name, generic salt, dosage and schedule before saving.</p></div></sc-if>
         </div>
         <div style="display:grid;gap:16px">
           <sc-for list="{{ scan.rows }}" as="r" hint-placeholder-count="3">
@@ -756,31 +768,38 @@ body{font-size:16px}
                 <sc-if value="{{ r.good }}" hint-placeholder-val="{{ false }}"><span class="low-note" style="color:#0B4A2D"><svg class="ic" aria-hidden="true" style="color:var(--emerald)"><use href="#i-check"></use></svg>Read clearly</span></sc-if>
               </div>
               <div class="rgrid">
-                <div class="field"><label class="lbl" for="{{ r.idName }}">Medicine name</label><input id="{{ r.idName }}" class="inp" type="text" list="medlist" value="{{ r.name }}" onChange="{{ r.onName }}"></div>
-                <div class="field"><label class="lbl" for="{{ r.idStrength }}">Strength</label><input id="{{ r.idStrength }}" class="inp" type="text" value="{{ r.strength }}" onChange="{{ r.onStrength }}"></div>
-                <div class="field"><label class="lbl" for="{{ r.idTiming }}">Timing (like 1-0-1)</label><input id="{{ r.idTiming }}" class="inp" type="text" value="{{ r.timing }}" onChange="{{ r.onTiming }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idName }}">Medicine name</label><input id="{{ r.idName }}" class="inp" type="text" value="{{ r.name }}" onChange="{{ r.onName }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idSalt }}">Generic salt</label><input id="{{ r.idSalt }}" class="inp" type="text" value="{{ r.salt }}" onChange="{{ r.onSalt }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idStrength }}">Dosage / strength</label><input id="{{ r.idStrength }}" class="inp" type="text" value="{{ r.strength }}" onChange="{{ r.onStrength }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idTiming }}">Timing shorthand</label><input id="{{ r.idTiming }}" class="inp" type="text" placeholder="1-0-1" value="{{ r.timing }}" onChange="{{ r.onTiming }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idDuration }}">Duration (days)</label><input id="{{ r.idDuration }}" class="inp" type="number" min="1" value="{{ r.durationDays }}" onChange="{{ r.onDuration }}"></div>
+                <div class="field"><label class="lbl" for="{{ r.idNotes }}">Other written directions</label><input id="{{ r.idNotes }}" class="inp" type="text" value="{{ r.notes }}" onChange="{{ r.onNotes }}"></div>
+              </div>
+              <div class="seg" role="group" aria-label="Dose schedule">
+                <sc-for list="{{ r.slots }}" as="slot"><button type="button" class="chip" aria-pressed="{{ slot.on }}" onClick="{{ slot.toggle }}">{{ slot.label }}</button></sc-for>
               </div>
               <div class="tchips" aria-live="polite">
-                <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="3"><span class="tchip {{ c.cls }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ c.icon }}"></use></svg>{{ c.label }}</span></sc-for>
+                <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="3"><span class="tchip {{ c.cls }}"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ c.icon }}"></use></svg>{{ c.label }}</span></sc-for>
                 <sc-if value="{{ r.badTiming }}" hint-placeholder-val="{{ false }}"><span class="tchip" style="background:#FFF4DB;border-color:#B7791F;color:#4A2F00">We could not understand this timing. Try 1-0-1.</span></sc-if>
               </div>
               <div class="seg" role="group" aria-label="Food">
                 <sc-for list="{{ r.foods }}" as="f" hint-placeholder-count="3"><button type="button" class="chip" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for>
               </div>
               <sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ r.err }}</p></sc-if>
-              <div><button type="button" class="rm" aria-label="{{ r.removeLabel }}" onClick="{{ r.remove }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-trash"></use></svg>Remove this line</button></div>
+              <sc-if value="{{ r.canRemove }}" hint-placeholder-val="{{ true }}"><div><button type="button" class="rm" aria-label="{{ r.removeLabel }}" onClick="{{ r.remove }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-trash"></use></svg>Remove this line</button></div></sc-if>
             </div>
           </sc-for>
-          <button type="button" class="btn btn-ghost" style="justify-self:start" onClick="{{ scan.addRow }}"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg>Add another medicine</button>
+          <sc-if value="{{ scan.canChangeLines }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-ghost" style="justify-self:start" onClick="{{ scan.addRow }}"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg>Add another medicine</button></sc-if>
           <sc-for list="{{ scan.warnings }}" as="w" hint-placeholder-count="1">
-            <div class="warn {{ w.cls }}" role="alert"><svg class="ic ic-lg" aria-hidden="true"><use href="{{ w.icon }}"></use></svg><div><p class="warn-title">{{ w.title }}</p><p>{{ w.msg }}</p></div></div>
+            <div class="warn {{ w.cls }}" role="alert"><svg class="ic ic-lg" aria-hidden="true"><use data-href="{{ w.icon }}"></use></svg><div><p class="warn-title">{{ w.title }}</p><p>{{ w.msg }}</p></div></div>
           </sc-for>
+          <sc-if value="{{ scan.interactionError }}" hint-placeholder-val="{{ false }}"><div class="warn w-info" role="status"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-info"></use></svg><p>{{ scan.interactionError }}</p></div></sc-if>
           <sc-if value="{{ scan.formErr }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ scan.formErr }}</p></sc-if>
           <div class="btn-row">
-            <button type="button" class="btn btn-navy btn-lg" onClick="{{ scan.save }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Confirm and Save</button>
-            <button type="button" class="btn btn-ghost btn-lg" onClick="{{ scan.back }}"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg>Go back</button>
+            <button type="button" class="btn btn-navy btn-lg" disabled="{{ scan.saving }}" onClick="{{ scan.save }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>{{ scan.saveLabel }}</button>
+            <button type="button" class="btn btn-ghost btn-lg" onClick="{{ scan.back }}"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg>{{ scan.backLabel }}</button>
           </div>
-          <p class="muted" style="font-size:17px">Nothing is saved until you press Confirm and Save. This website supports adherence and does not replace medical advice.</p>
+          <p class="muted" style="font-size:17px">{{ scan.reviewSavedNote }}</p>
         </div>
       </div>
     </sc-if>
@@ -788,9 +807,7 @@ body{font-size:16px}
 </div>
 </sc-if>
 
-<datalist id="medlist">
-  <option value="Glycomet"></option><option value="Glyciphage"></option><option value="Metformin"></option><option value="Amlong"></option><option value="Amlodipine"></option><option value="Atorva"></option><option value="Atorvastatin"></option><option value="Warf"></option><option value="Warfarin"></option><option value="Ecosprin"></option><option value="Disprin"></option><option value="Clopitab"></option><option value="Brufen"></option><option value="Ibuprofen"></option><option value="Voveran"></option><option value="Dolo 650"></option><option value="Crocin"></option><option value="Telma"></option><option value="Losar"></option><option value="Pan 40"></option><option value="Thyronorm"></option><option value="Amaryl"></option>
-</datalist><main id="main">
+<main id="main">
 
 <!-- ============================ LANDING ============================ -->
 <sc-if value="{{ v.landing }}" hint-placeholder-val="{{ true }}">
@@ -811,8 +828,8 @@ body{font-size:16px}
       <div class="scene" id="scene3d" data-calm="{{ motion.calm }}">
         <div class="stage">
           <div class="frame">
-            <sc-if value="{{ a.heroVideo }}" hint-placeholder-val="{{ false }}"><video id="heroVid" class="vid" src="{{ a.heroVideo }}" poster="{{ a.poster }}" autoplay="" loop="" muted="" playsinline=""></video></sc-if>
-            <sc-if value="{{ a.posterOnly }}" hint-placeholder-val="{{ false }}"><img class="poster" src="{{ a.poster }}" alt=""></sc-if>
+            <sc-if value="{{ a.heroVideo }}" hint-placeholder-val="{{ false }}"><video id="heroVid" class="vid" data-src="{{ a.heroVideo }}" data-poster="{{ a.poster }}" autoplay="" loop="" muted="" playsinline=""></video></sc-if>
+            <sc-if value="{{ a.posterOnly }}" hint-placeholder-val="{{ false }}"><img class="poster" data-src="{{ a.poster }}" alt=""></sc-if>
             <sc-if value="{{ a.heroFallback }}" hint-placeholder-val="{{ true }}">
               <div class="fb"></div><div class="fb-bands"></div><div class="fb-beam"></div><div class="fb-beam b2"></div><div class="fb-shade"></div>
               <svg class="grain" aria-hidden="true"><filter id="gr1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#gr1)"></rect></svg>
@@ -845,16 +862,12 @@ body{font-size:16px}
           <span class="fcap f2" aria-hidden="true"></span>
           <span class="fcap f3" aria-hidden="true"></span>
 
-          <div class="glass sync" role="status"><span class="sdot"></span><span>{{ hero.sync }}</span></div>
-
-          <div class="glass dose-prev">
-            <div class="dp-top">
-              <span class="slot-badge"><svg class="ic" aria-hidden="true"><use href="#i-sunrise"></use></svg>Morning dose</span>
-              <span class="badge {{ hero.badgeCls }}">{{ hero.badge }}</span>
+          <div class="dose-prev-positioner">
+            <div class="glass dose-prev">
+              <video src="/assets/statue-pills.mp4" autoplay loop muted playsinline preload="auto" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:28% center;display:block;pointer-events:none"></video>
+              <div class="dose-prev-vignette" aria-hidden="true"></div>
+              <button type="button" class="btn btn-navy dose-prev-cta" onClick="{{ goCreate }}">Create Account</button>
             </div>
-            <p class="dp-line">08:00 AM · Metformin 500mg · After Breakfast</p>
-            <p class="dp-sub">Tap the button the moment you have taken it.</p>
-            <button type="button" class="btn {{ hero.btnCls }} btn-block" aria-pressed="{{ hero.taken }}" onClick="{{ hero.toggle }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>{{ hero.btnLabel }}</button>
           </div>
         </div>
       </div>
@@ -868,7 +881,7 @@ body{font-size:16px}
       <p class="lead">Built for patients who take several medicines a day, and the family who worry from a distance.</p>
     </div>
     <div class="feat-grid">
-      <article class="feat"><span class="feat-n serif" aria-hidden="true">01</span><h3 class="serif">Scan, then you decide</h3><p>Photograph a prescription and we read the medicine, strength and timing, including shorthand like 1-0-1. Every line comes to a review screen, so you correct any misread handwriting before anything is saved.</p></article>
+      <article class="feat"><span class="feat-n serif" aria-hidden="true">01</span><h3 class="serif">Scan, then you decide</h3><p>Photograph a prescription and we read the medicine, strength and timing, including shorthand like 1-0-1. Medicines save automatically; use Edit / Fix a line to correct any misread handwriting.</p></article>
       <article class="feat"><span class="feat-n serif" aria-hidden="true">02</span><h3 class="serif">Speaks to you</h3><p>Large type, simple sun and moon times, and one unmistakable Mark as Taken button. A speaker reads each dose aloud in English, Hindi, Telugu or Tamil.</p></article>
       <article class="feat"><span class="feat-n serif" aria-hidden="true">03</span><h3 class="serif">Warns in plain words</h3><p>Brand names are matched to their generic salts, so a blood thinner with ibuprofen, or one medicine sold under two names, is flagged straight away in red or amber.</p></article>
       <article class="feat"><span class="feat-n serif" aria-hidden="true">04</span><h3 class="serif">Family in the loop</h3><p>Patients and caregivers see the same record. If a dose is still unmarked 30 minutes after its time, the caregiver is alerted at once.</p></article>
@@ -889,30 +902,6 @@ body{font-size:16px}
     </div>
   </section>
 
-  <section class="sec fb-sec" id="feedback" aria-labelledby="fb-h">
-    <div class="fb-wrap">
-      <div class="fb-intro">
-        <p class="eyebrow">Your feedback</p>
-        <h2 id="fb-h" class="serif h2">Tell us how it <em>feels.</em></h2>
-        <p class="lead">Was it easy to read and easy to tap? Leave a short note. It stays in this browser.</p>
-      </div>
-      <form class="fb-form" onSubmit="{{ fb.send }}">
-        <div class="fb-lbl" id="fb-rate-l">Your rating</div>
-        <div class="fb-rate" role="radiogroup" aria-labelledby="fb-rate-l">
-          <sc-for list="{{ fb.stars }}" as="s" hint-placeholder-count="5"><button type="button" class="fb-star {{ s.cls }}" role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.label }}" onClick="{{ s.pick }}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6.2 13.2 14.3 1.7-10.6 9.8 2.8 14.2L24 35.9 11.3 42.9l2.8-14.2L3.5 18.9l14.3-1.7z"></path></svg></button></sc-for>
-        </div>
-        <label class="fb-lbl" for="fb-name">Your name</label>
-        <input id="fb-name" class="fb-in" type="text" value="{{ fb.name }}" onChange="{{ fb.onName }}" maxlength="40" autocomplete="name" placeholder="For example, Savitri">
-        <label class="fb-lbl" for="fb-text">Your note</label>
-        <textarea id="fb-text" class="fb-in" rows="4" value="{{ fb.text }}" onChange="{{ fb.onText }}" maxlength="160" placeholder="What worked well, and what could be easier?"></textarea>
-        <div class="fb-row"><span class="muted" aria-live="polite">{{ fb.status }}</span><button type="submit" class="btn btn-navy btn-lg" disabled="{{ fb.disabled }}">Send Feedback</button></div>
-      </form>
-      <div class="fb-notes">
-        <sc-if value="{{ fb.empty }}" hint-placeholder-val="{{ true }}"><p class="fb-empty"><b class="serif">Be the first note.</b>Notes you send appear here.</p></sc-if>
-        <sc-for list="{{ fb.notes }}" as="n" hint-placeholder-count="2"><figure class="fb-note"><blockquote>{{ n.text }}</blockquote><figcaption><b>{{ n.name }}</b><span class="fb-rs" role="img" aria-label="Rated {{ n.rating }} of 5"><sc-for list="{{ n.stars }}" as="k" hint-placeholder-count="4"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6.2 13.2 14.3 1.7-10.6 9.8 2.8 14.2L24 35.9 11.3 42.9l2.8-14.2L3.5 18.9l14.3-1.7z"></path></svg></sc-for></span></figcaption></figure></sc-for>
-      </div>
-    </div>
-  </section>
   <footer class="foot"><span>© Medication Adherence Companion</span><span>Supports adherence · Not a substitute for medical advice</span></footer>
 </div>
 </sc-if>
@@ -921,8 +910,8 @@ body{font-size:16px}
 <sc-if value="{{ v.auth }}" hint-placeholder-val="{{ false }}">
 <div class="auth view">
   <aside class="auth-panel dark" id="authpanel" aria-label="About Medication Adherence Companion">
-    <sc-if value="{{ a.authVideo }}" hint-placeholder-val="{{ false }}"><video id="authVid" class="ap-vid" src="{{ a.authVideo }}" poster="{{ a.motif }}" autoplay="" loop="" muted="" playsinline=""></video></sc-if>
-    <sc-if value="{{ a.motifImg }}" hint-placeholder-val="{{ false }}"><img class="ap-img" src="{{ a.motif }}" alt=""></sc-if>
+    <sc-if value="{{ a.authVideo }}" hint-placeholder-val="{{ false }}"><video id="authVid" class="ap-vid" data-src="{{ a.authVideo }}" data-poster="{{ a.motif }}" autoplay="" loop="" muted="" playsinline=""></video></sc-if>
+    <sc-if value="{{ a.motifImg }}" hint-placeholder-val="{{ false }}"><img class="ap-img" data-src="{{ a.motif }}" alt=""></sc-if>
     <sc-if value="{{ a.authFallback }}" hint-placeholder-val="{{ true }}">
       <span class="caustic c1"></span><span class="caustic c2"></span><span class="caustic c3"></span>
       <svg class="ap-motif" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="#B89452" stroke-width="1">
@@ -935,7 +924,7 @@ body{font-size:16px}
     <div class="ap-scrim"></div>
     <svg class="grain" aria-hidden="true" style="mix-blend-mode:screen;opacity:.05"><filter id="gr2"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#gr2)"></rect></svg>
     <div class="ap-top">
-      <sc-if value="{{ a.logo }}" hint-placeholder-val="{{ false }}"><img class="brand-img" src="{{ a.logo }}" alt=""></sc-if>
+      <sc-if value="{{ a.logo }}" hint-placeholder-val="{{ false }}"><img class="brand-img" data-src="{{ a.logo }}" alt=""></sc-if>
       <sc-if value="{{ a.noLogo }}" hint-placeholder-val="{{ true }}"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#brand-mark"></use></svg></sc-if>
       <span class="serif" style="font-size:20px;color:#fff">Medication Adherence Companion</span>
     </div>
@@ -944,7 +933,7 @@ body{font-size:16px}
       <h2 class="serif ap-h">{{ auth.titleA }} <em>{{ auth.titleB }}</em></h2>
       <p style="color:#E6EAF1;font-size:19px;max-width:30em">{{ auth.lead }}</p>
       <ul class="ap-list">
-        <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>Every scanned medicine is reviewed by you before it is saved.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>Scanned medicines save automatically, with an option to fix a line.</span></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>Doses are read aloud, in the language you prefer.</span></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>Family sees a missed dose within 30 minutes.</span></li>
       </ul>
@@ -981,13 +970,14 @@ body{font-size:16px}
       <div class="field">
         <label class="lbl" for="c-contact">Email or Phone Number</label>
         <input id="c-contact" class="inp" type="text" placeholder="name@example.com or 98XXXXXXXX" value="{{ cf.contact }}" onChange="{{ onCContact }}">
+        <p class="muted" style="font-size:16px">Email accounts verify by email. Indian phone accounts verify with an SMS code.</p>
         <sc-if value="{{ ce.contact }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ ce.contact }}</p></sc-if>
       </div>
       <div class="field">
         <label class="lbl" for="c-pass">Password</label>
         <div class="inp-wrap">
           <input id="c-pass" class="inp" type="{{ cf.pwType }}" placeholder="At least 6 characters" value="{{ cf.pass }}" onChange="{{ onCPass }}">
-          <button type="button" class="showpw" aria-pressed="{{ cf.showing }}" onClick="{{ toggleCPw }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ cf.eye }}"></use></svg>{{ cf.showLabel }}</button>
+          <button type="button" class="showpw" aria-pressed="{{ cf.showing }}" onClick="{{ toggleCPw }}"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ cf.eye }}"></use></svg>{{ cf.showLabel }}</button>
         </div>
         <sc-if value="{{ ce.pass }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ ce.pass }}</p></sc-if>
       </div>
@@ -1039,21 +1029,31 @@ body{font-size:16px}
         <label class="lbl" for="l-pass">Password</label>
         <div class="inp-wrap">
           <input id="l-pass" class="inp" type="{{ lf.pwType }}" placeholder="Your password" value="{{ lf.pass }}" onChange="{{ onLPass }}">
-          <button type="button" class="showpw" aria-pressed="{{ lf.showing }}" onClick="{{ toggleLPw }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ lf.eye }}"></use></svg>{{ lf.showLabel }}</button>
+          <button type="button" class="showpw" aria-pressed="{{ lf.showing }}" onClick="{{ toggleLPw }}"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ lf.eye }}"></use></svg>{{ lf.showLabel }}</button>
         </div>
+        <p class="muted" style="font-size:16px">Use your email and password, or your phone number and SMS code to Log In.</p>
       </div>
       <button type="button" class="chk-row" role="checkbox" aria-checked="{{ lf.remember }}" onClick="{{ toggleRemember }}"><span class="chk"><svg class="ic ic-sm" aria-hidden="true" style="stroke-width:3"><use href="#i-check"></use></svg></span><span style="font-weight:700">Remember Me</span></button>
       <sc-if value="{{ le.form }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alert"></use></svg>{{ le.form }}</p></sc-if>
       <button type="submit" class="btn btn-navy btn-lg btn-block">Log In<svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
       <p class="muted" style="text-align:center">New here? <button type="button" class="link-btn" onClick="{{ goCreate }}">Create Account</button></p>
-      <div class="demo-strip">
-        <p class="demo-t">Live Demo Access</p>
-        <p style="font-size:17px;color:#3A2A0A">One tap fills in the demo email and password. Then press Log In.</p>
-        <div class="row">
-          <button type="button" class="btn btn-ghost btn-sm" onClick="{{ fillPatient }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-user"></use></svg>Demo Patient</button>
-          <button type="button" class="btn btn-ghost btn-sm" onClick="{{ fillCaregiver }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-users"></use></svg>Demo Caregiver</button>
-        </div>
+    </form>
+    </sc-if>
+
+    <sc-if value="{{ v.otp }}" hint-placeholder-val="{{ false }}">
+    <form class="auth-card" onSubmit="{{ submitOtp }}" novalidate="">
+      <div>
+        <p class="eyebrow" style="margin-bottom:16px">Verify your phone</p>
+        <h1 class="serif">Enter the SMS code</h1>
+        <p class="muted" style="margin-top:8px">{{ otp.message }}</p>
       </div>
+      <div class="field">
+        <label class="lbl" for="otp-code">One-time code</label>
+        <input id="otp-code" class="inp" type="text" inputmode="numeric" autocomplete="one-time-code" value="{{ otp.token }}" onChange="{{ onOtpToken }}">
+      </div>
+      <sc-if value="{{ otp.error }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ otp.error }}</p></sc-if>
+      <button type="submit" class="btn btn-navy btn-lg btn-block">Verify and Continue</button>
+      <button type="button" class="btn btn-ghost btn-lg btn-block" onClick="{{ cancelOtp }}">Back to Log In</button>
     </form>
     </sc-if>
 
@@ -1067,7 +1067,7 @@ body{font-size:16px}
 
   <div class="dash-head">
     <div>
-      <p class="eyebrow"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ d.roleIcon }}"></use></svg>{{ d.dateLine }}</p>
+      <p class="eyebrow"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ d.roleIcon }}"></use></svg>{{ d.dateLine }}</p>
       <h1 class="serif">{{ d.headline }}</h1>
       <p class="lead" style="margin-top:10px">{{ d.sub }}</p>
     </div>
@@ -1085,56 +1085,29 @@ body{font-size:16px}
     </sc-if>
   </div>
 
-  <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}">
-    <sc-for list="{{ alerts }}" as="al" hint-placeholder-count="1">
-      <div class="warn w-alert" role="alert">
-        <svg class="ic ic-lg" aria-hidden="true"><use href="#i-bell"></use></svg>
-        <div style="flex:1">
-          <p class="warn-title">{{ al.title }}</p>
-          <p>{{ al.text }}</p>
-          <p style="font-size:17px;margin-top:6px;opacity:.95">{{ al.meta }}</p>
-        </div>
-        <button type="button" class="btn btn-sm" onClick="{{ al.ack }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg>I have handled this</button>
+  <sc-for list="{{ alerts }}" as="al" hint-placeholder-count="1">
+    <div class="warn w-alert" role="alert">
+      <svg class="ic ic-lg" aria-hidden="true"><use href="#i-bell"></use></svg>
+      <div style="flex:1">
+        <p class="warn-title">{{ al.title }}</p>
+        <p>{{ al.text }}</p>
+        <p style="font-size:17px;margin-top:6px;opacity:.95">{{ al.meta }}</p>
       </div>
-    </sc-for>
-  </sc-if>
+      <button type="button" class="btn btn-sm" onClick="{{ al.ack }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg>I have handled this</button>
+    </div>
+  </sc-for>
 
   <sc-for list="{{ warnings }}" as="w" hint-placeholder-count="1">
     <div class="warn {{ w.cls }}" role="alert">
-      <svg class="ic ic-lg" aria-hidden="true"><use href="{{ w.icon }}"></use></svg>
+      <svg class="ic ic-lg" aria-hidden="true"><use data-href="{{ w.icon }}"></use></svg>
       <div><p class="warn-title">{{ w.title }}</p><p>{{ w.msg }}</p></div>
     </div>
   </sc-for>
 
-  <sc-if value="{{ d.split }}" hint-placeholder-val="{{ false }}">
-  <div class="split">
-    <div class="phone dark">
-      <div class="phone-in" style="color:var(--navy)">
-        <p class="eyebrow" style="justify-self:start">Patient's screen · live</p>
-        <h3 class="serif">{{ d.patientFirst }}'s day</h3>
-        <sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
-          <div class="mini">
-            <div><b>{{ s.label }} · {{ s.time }}</b><small>{{ s.statusLabel }}</small></div>
-            <sc-if value="{{ s.canTake }}" hint-placeholder-val="{{ true }}"><button type="button" class="take-sm" onClick="{{ s.take }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Mark as Taken</button></sc-if>
-            <sc-if value="{{ s.isDone }}" hint-placeholder-val="{{ false }}"><span class="st st-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg>Taken</span></sc-if>
-          </div>
-        </sc-for>
-      </div>
-    </div>
-    <div style="display:grid;gap:22px">
-      <div class="card">
-        <p class="eyebrow" style="margin-bottom:14px">Caregiver's screen</p>
-        <h2 class="serif h2">{{ d.careHeadline }}</h2>
-        <p class="lead" style="margin-top:10px">{{ d.careSub }}</p>
-      </div>
-    </div>
-  </div>
-  </sc-if>
-
   <sc-if value="{{ d.isPatient }}" hint-placeholder-val="{{ true }}">
     <section class="next dark" aria-labelledby="next-h">
       <div>
-        <p class="eyebrow" style="background:rgba(255,255,255,.08);color:#E3CB98;border-color:rgba(227,203,152,.6)"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ next.icon }}"></use></svg><span id="next-h">{{ next.kicker }}</span></p>
+        <p class="eyebrow" style="background:rgba(255,255,255,.08);color:#E3CB98;border-color:rgba(227,203,152,.6)"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ next.icon }}"></use></svg><span id="next-h">{{ next.kicker }}</span></p>
         <p class="next-time serif" style="margin-top:18px">{{ next.time }}</p>
         <p style="font-size:20px;color:#E3CB98;font-weight:600;margin-top:6px">{{ next.when }}</p>
         <ul class="next-meds"><sc-for list="{{ next.items }}" as="it" hint-placeholder-count="3"><li>{{ it.name }} <span>{{ it.strength }} · {{ it.food }}</span></li></sc-for></ul>
@@ -1142,7 +1115,7 @@ body{font-size:16px}
       <div class="next-act">
         <sc-if value="{{ next.has }}" hint-placeholder-val="{{ true }}">
           <button type="button" class="take" onClick="{{ next.take }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Mark as Taken</button>
-          <button type="button" class="speak speak-dark" aria-pressed="{{ next.speaking }}" onClick="{{ next.speak }}"><svg class="ic" aria-hidden="true"><use href="#i-volume"></use></svg>{{ next.speakLabel }}</button>
+          <button type="button" class="speak speak-dark" aria-label="{{ next.speakLabel }}" aria-pressed="{{ next.speaking }}" onClick="{{ next.speak }}"><svg class="ic" aria-hidden="true"><use href="#i-volume"></use></svg>{{ next.speakLabel }}</button>
         </sc-if>
         <sc-if value="{{ next.done }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;gap:14px;align-items:center;padding:22px;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(227,203,152,.5)"><svg class="ic ic-xl" aria-hidden="true" style="color:#7FE0AB"><use href="#i-check"></use></svg><p style="font-size:22px;font-weight:700;line-height:1.3">All of today's medicines are done. Well done.</p></div>
@@ -1160,6 +1133,18 @@ body{font-size:16px}
       <h2 id="care-h" class="serif h2">{{ d.careHeadline }}</h2>
       <p class="lead" style="margin-top:10px">{{ d.careSub }}</p>
     </section>
+    <section class="card" aria-labelledby="care-adherence-h">
+      <div class="track-top">
+        <div>
+          <p class="eyebrow" style="margin-bottom:14px">Caregiver summary · last 7 days</p>
+          <h2 id="care-adherence-h" class="serif h2">{{ d.careAdherenceTitle }}</h2>
+          <p class="lead" style="margin-top:8px">{{ d.careAdherenceText }}</p>
+        </div>
+        <div class="big-pct" aria-label="{{ d.careAdherencePct }} percent of completed doses taken">
+          <span class="serif">{{ d.careAdherencePct }}</span><span>% taken</span>
+        </div>
+      </div>
+    </section>
   </sc-if>
 
   <section aria-labelledby="slots-h" style="display:grid;gap:20px">
@@ -1169,10 +1154,10 @@ body{font-size:16px}
         <article class="slot">
           <div class="slot-top">
             <div class="slot-name">
-              <span class="sun {{ s.moonCls }}"><svg class="ic" aria-hidden="true"><use href="{{ s.icon }}"></use></svg></span>
+              <span class="sun {{ s.moonCls }}"><svg class="ic" aria-hidden="true"><use data-href="{{ s.icon }}"></use></svg></span>
               <div><h3 class="serif">{{ s.label }}</h3><p class="slot-time">{{ s.time }}</p></div>
             </div>
-            <span class="st {{ s.statusCls }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ s.statusIcon }}"></use></svg>{{ s.statusLabel }}</span>
+            <span class="st {{ s.statusCls }}"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ s.statusIcon }}"></use></svg>{{ s.statusLabel }}</span>
           </div>
           <ul class="dose-list">
             <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="2"><li>{{ it.name }} <span>{{ it.strength }} · {{ it.food }}</span></li></sc-for>
@@ -1181,7 +1166,7 @@ body{font-size:16px}
           <sc-if value="{{ s.detail }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-weight:600">{{ s.detail }}</p></sc-if>
           <div class="slot-acts">
             <sc-if value="{{ s.showTake }}" hint-placeholder-val="{{ true }}"><button type="button" class="take-sm" onClick="{{ s.take }}"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Mark as Taken</button></sc-if>
-            <sc-if value="{{ s.showSpeak }}" hint-placeholder-val="{{ true }}"><button type="button" class="speak" aria-pressed="{{ s.speaking }}" onClick="{{ s.speak }}"><svg class="ic" aria-hidden="true"><use href="#i-volume"></use></svg>{{ s.speakLabel }}</button></sc-if>
+            <sc-if value="{{ s.showSpeak }}" hint-placeholder-val="{{ true }}"><button type="button" class="speak" aria-label="{{ s.speakLabel }}" aria-pressed="{{ s.speaking }}" onClick="{{ s.speak }}"><svg class="ic" aria-hidden="true"><use href="#i-volume"></use></svg>{{ s.speakLabel }}</button></sc-if>
           </div>
         </article>
       </sc-for>
@@ -1203,13 +1188,13 @@ body{font-size:16px}
         <div class="med">
           <div><b>{{ m.name }} <span style="font-weight:500;color:var(--ink-2)">{{ m.strength }}</span></b><span class="sub">{{ m.salt }}</span></div>
           <div class="tchips">
-            <sc-for list="{{ m.chips }}" as="c" hint-placeholder-count="3"><span class="tchip {{ c.cls }}"><svg class="ic ic-sm" aria-hidden="true"><use href="{{ c.icon }}"></use></svg>{{ c.label }}</span></sc-for>
-            <span class="tchip" style="background:#fff">{{ m.food }}</span>
+            <sc-for list="{{ m.chips }}" as="c" hint-placeholder-count="3"><span class="tchip {{ c.cls }}"><svg class="ic ic-sm" aria-hidden="true"><use data-href="{{ c.icon }}"></use></svg>{{ c.label }}</span></sc-for>
+            <span class="tchip">{{ m.food }}</span>
           </div>
           <sc-if value="{{ m.canRemove }}" hint-placeholder-val="{{ true }}"><button type="button" class="rm" aria-label="{{ m.removeLabel }}" onClick="{{ m.remove }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-trash"></use></svg>Remove</button></sc-if>
         </div>
       </sc-for>
-      <sc-if value="{{ d.noMeds }}" hint-placeholder-val="{{ false }}"><div class="card-flat"><p style="font-size:20px;font-weight:600">No medicines yet.</p><p class="muted">Scan a prescription or add a medicine to set reminders.</p></div></sc-if>
+      <sc-if value="{{ d.noMeds }}" hint-placeholder-val="{{ false }}"><div class="card-flat"><p style="font-size:20px;font-weight:700">No medicines added yet — scan a prescription or add one manually</p><p class="muted">Your schedule and adherence summary will appear here after you save medicines.</p></div></sc-if>
     </div>
   </section>
 
@@ -1225,7 +1210,7 @@ body{font-size:16px}
           <p class="d-pct">{{ dy.pctLabel }}</p>
           <p class="d-label">{{ dy.label }}</p>
           <p class="d-sub">{{ dy.sub }}</p>
-          <div class="dots"><sc-for list="{{ dy.dots }}" as="dt" hint-placeholder-count="3"><span class="dd {{ dt.cls }}"><svg class="ic" aria-hidden="true"><use href="{{ dt.icon }}"></use></svg><span class="sr">{{ dt.title }}</span></span></sc-for></div>
+          <div class="dots"><sc-for list="{{ dy.dots }}" as="dt" hint-placeholder-count="3"><span class="dd {{ dt.cls }}"><svg class="ic" aria-hidden="true"><use data-href="{{ dt.icon }}"></use></svg><span class="sr">{{ dt.title }}</span></span></sc-for></div>
         </li>
       </sc-for>
     </ul>
@@ -1235,26 +1220,29 @@ body{font-size:16px}
     </div>
   </section>
 
-  <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}">
-  <section class="card-flat" aria-labelledby="ch-h" style="display:grid;gap:14px">
-    <h2 id="ch-h" class="serif h3">How you would like to be told</h2>
-    <div class="channels" role="group" aria-label="Alert channels">
-      <sc-for list="{{ channels }}" as="ch" hint-placeholder-count="4"><button type="button" class="chip" aria-pressed="{{ ch.on }}" onClick="{{ ch.toggle }}">{{ ch.label }}</button></sc-for>
-    </div>
-    <p class="muted" style="font-size:17px">The dashboard alert above is live. In this demo, email, SMS and WhatsApp messages are simulated.</p>
-  </section>
+  <sc-if value="{{ d.needsPairing }}" hint-placeholder-val="{{ false }}">
+    <section class="card-flat" aria-labelledby="pair-caregiver-h" style="display:grid;gap:14px">
+      <h2 id="pair-caregiver-h" class="serif h3">Link a patient</h2>
+      <p class="muted">Enter the CARE-#### code shown on the patient's dashboard.</p>
+      <label class="field"><span>Patient pairing code</span><input type="text" inputmode="text" autocomplete="off" maxlength="9" value="{{ carePairCode }}" onInput="{{ onCarePairCode }}" placeholder="CARE-1234"></label>
+      <button type="button" class="btn btn-navy btn-lg" onClick="{{ linkCaregiver }}">Link Patient</button>
+    </section>
   </sc-if>
+
+  <section class="card-flat" aria-labelledby="settings-h" style="display:grid;gap:14px">
+    <h2 id="settings-h" class="serif h3">Notification settings</h2>
+    <div class="channels" role="group" aria-label="Alert controls">
+      <button type="button" class="chip" aria-pressed="{{ settings.bannerOn }}" onClick="{{ settings.toggleBanner }}">Live Dashboard Banner</button>
+      <div class="browser-alert-control">
+        <button type="button" class="chip" aria-pressed="{{ settings.browserOn }}" onClick="{{ settings.toggleBrowser }}">Browser Sound &amp; Desktop Notification</button>
+        <p class="muted browser-alert-status" role="status" aria-live="polite">{{ settings.browserStatus }}</p>
+      </div>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" aria-busy="{{ testingMissedDose }}" disabled="{{ testingMissedDose }}" onClick="{{ testMissedDose }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-bell"></use></svg>{{ testMissedDoseLabel }}</button>
+  </section>
 
   <div class="disc" role="note"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-info"></use></svg><p><strong>Medical disclaimer:</strong> This website supports adherence and does not replace medical advice. Interaction warnings are a general guide and are not complete. Always check with your doctor or pharmacist before starting, stopping or combining medicines.</p></div>
 
-  <div class="presenter">
-    <span class="t">Presenter tools</span>
-    <div class="btn-row">
-      <button type="button" class="btn btn-ghost btn-sm" onClick="{{ simulate }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-bell"></use></svg>Simulate Missed Dose</button>
-      <sc-if value="{{ d.isCare }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-ghost btn-sm" aria-pressed="{{ d.split }}" onClick="{{ toggleSplit }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-split"></use></svg>{{ d.splitLabel }}</button></sc-if>
-      <button type="button" class="btn btn-ghost btn-sm" onClick="{{ resetDemo }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"></use></svg>Reset demo data</button>
-    </div>
-  </div>
 </div>
 </sc-if>
 
@@ -1265,17 +1253,10 @@ body{font-size:16px}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"heroVideoUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "authVideoUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "posterUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "motifUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "logoUrl": {"editor": "text", "default": "", "section": "Higgsfield and Canva assets"}, "$preview": {"width": 1440, "height": 2300}}'>
 /* =====================================================================
-   Medication Adherence Companion — demo logic
-   Everything below runs in the browser. Storage is localStorage, with an
-   in-memory fallback. Sections you may want to swap for a real backend:
-     AuthService  (accounts, sessions)       -> your auth provider
-     DataSvc      (medicines, dose log)       -> your database
-     OcrService   (prescription reading)      -> a vision / OCR API
+   Medication Adherence Companion
+   Supabase is the source of truth for accounts, medicines, doses, and alerts.
    ===================================================================== */
 
-const KEY_USERS = 'mac.users.v1';
-const KEY_SESSION = 'mac.session.v1';
-const KEY_DATA = 'mac.data.v1.';
 const GRACE_MIN = 30;
 
 /* ---------- safe storage ---------- */
@@ -1297,6 +1278,21 @@ const Store = {
     try { (sess ? window.sessionStorage : window.localStorage).removeItem(k); } catch (e) { /* ignore */ }
   }
 };
+function clearLegacyLocalHealthData() {
+  Store.del('mac.users.v1');
+  Store.del('mac.session.v1');
+  Store.del('mac.session.v1', true);
+  Store.del('mac.pending-pairing.v1');
+  Store.del('mac.feedback.v1');
+  try {
+    for (let i = window.localStorage.length - 1; i >= 0; i--) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith('mac.data.v1.')) window.localStorage.removeItem(key);
+    }
+  } catch (error) {
+    console.warn('Could not clear legacy local health data:', error.message);
+  }
+}
 
 /* ---------- small helpers ---------- */
 const pad2 = (n) => (n < 10 ? '0' : '') + n;
@@ -1368,120 +1364,85 @@ function parseTiming(s) {
   return t;
 }
 const timingString = (t) => (t.m ? 1 : 0) + '-' + (t.a ? 1 : 0) + '-' + (t.n ? 1 : 0);
+const timingFromSlots = (slots) => timingString({
+  m: slots.includes('morning'),
+  a: slots.includes('afternoon'),
+  n: slots.includes('night')
+});
+const slotsFromTiming = (timing) => {
+  const parsed = parseTiming(timing);
+  if (!parsed) return [];
+  return [
+    parsed.m ? 'morning' : '',
+    parsed.a ? 'afternoon' : '',
+    parsed.n ? 'night' : ''
+  ].filter(Boolean);
+};
 
-/* ---------- medicine knowledge (small demo set: brand -> generic salt) ---------- */
-const MEDDB = [
-  { k: ['glycomet', 'glyciphage', 'metformin', 'obimet', 'gluconorm'], salt: 'Metformin', cls: 'biguanide' },
-  { k: ['amlong', 'amlodipine', 'amlip', 'amlokind'], salt: 'Amlodipine', cls: 'ccb' },
-  { k: ['atorva', 'atorvastatin', 'atorlip', 'lipitor'], salt: 'Atorvastatin', cls: 'statin' },
-  { k: ['rosuvas', 'rosuvastatin', 'rozavel'], salt: 'Rosuvastatin', cls: 'statin' },
-  { k: ['warf', 'warfarin', 'uniwarfin', 'coumadin'], salt: 'Warfarin', cls: 'anticoag' },
-  { k: ['ecosprin', 'disprin', 'aspirin', 'loprin'], salt: 'Aspirin', cls: 'antiplatelet' },
-  { k: ['clopitab', 'clopidogrel', 'plavix', 'deplatt'], salt: 'Clopidogrel', cls: 'antiplatelet' },
-  { k: ['brufen', 'ibuprofen', 'combiflam', 'ibugesic'], salt: 'Ibuprofen', cls: 'nsaid' },
-  { k: ['voveran', 'diclofenac', 'dynapar'], salt: 'Diclofenac', cls: 'nsaid' },
-  { k: ['naprosyn', 'naproxen'], salt: 'Naproxen', cls: 'nsaid' },
-  { k: ['dolo', 'crocin', 'paracetamol', 'calpol', 'pacimol'], salt: 'Paracetamol', cls: 'paracetamol' },
-  { k: ['telma', 'telmisartan'], salt: 'Telmisartan', cls: 'arb' },
-  { k: ['losar', 'losartan', 'repace'], salt: 'Losartan', cls: 'arb' },
-  { k: ['pan', 'pantoprazole', 'pantocid'], salt: 'Pantoprazole', cls: 'ppi' },
-  { k: ['thyronorm', 'thyroxine', 'eltroxin', 'levothyroxine'], salt: 'Levothyroxine', cls: 'thyroid' },
-  { k: ['amaryl', 'glimepiride', 'glimestar'], salt: 'Glimepiride', cls: 'sulfonylurea' }
-];
-const ALIAS = {};
-MEDDB.forEach((e) => e.k.forEach((k) => { ALIAS[k] = e; }));
-const ALIAS_KEYS = Object.keys(ALIAS);
-
-function lev1(a, b) {
-  if (a === b) return true;
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0, j = 0, edits = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) { i++; j++; continue; }
-    if (++edits > 1) return false;
-    if (a.length > b.length) i++;
-    else if (a.length < b.length) j++;
-    else { i++; j++; }
-  }
-  if (i < a.length || j < b.length) edits++;
-  return edits <= 1;
-}
-function findMed(name) {
-  const w = String(name || '').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
-  if (!w.length) return null;
-  const tries = [w.slice(0, 2).join(' ')].concat(w);
-  for (let i = 0; i < tries.length; i++) { if (ALIAS[tries[i]]) return ALIAS[tries[i]]; }
-  for (let i = 0; i < w.length; i++) {
-    if (w[i].length < 5) continue;
-    for (let j = 0; j < ALIAS_KEYS.length; j++) {
-      if (ALIAS_KEYS[j].length >= 5 && lev1(w[i], ALIAS_KEYS[j])) return ALIAS[ALIAS_KEYS[j]];
-    }
-  }
-  return null;
+function medicationInstructionText(row) {
+  const meal = String(row.food || row.meal_timing || '').trim();
+  const parts = [];
+  if (meal && !['any time', 'meal timing not specified'].includes(meal.toLowerCase())) parts.push(meal);
+  const duration = Number(row.durationDays !== undefined ? row.durationDays : row.duration_days);
+  if (Number.isInteger(duration) && duration > 0) parts.push('Duration: ' + duration + ' days');
+  const notes = String(row.notes || '').trim();
+  if (notes) parts.push('Notes: ' + notes);
+  return parts.join(' | ') || null;
 }
 
-/* ---------- interaction checks (general guide only) ---------- */
-function checkWarnings(items) {
-  const L = items.map((i) => ({ n: String(i.name || '').trim(), e: findMed(i.name) })).filter((x) => x.n);
-  const out = [];
-  const seen = {};
-  const add = (id, cls, title, msg) => {
-    if (seen[id]) return;
-    seen[id] = 1;
-    out.push({ cls: cls, icon: cls === 'w-info' ? '#i-info' : '#i-alert', title: title, msg: msg });
-  };
-  const by = (c) => L.filter((x) => x.e && x.e.cls === c);
-  const names = (arr) => joinNames(arr.map((x) => x.n));
-
-  const bySalt = {};
-  L.forEach((x) => { if (x.e) { (bySalt[x.e.salt] = bySalt[x.e.salt] || []).push(x); } });
-  Object.keys(bySalt).forEach((s) => {
-    const g = bySalt[s];
-    if (g.length > 1) {
-      const high = s === 'Paracetamol';
-      add('dup-' + s, high ? 'w-high' : 'w-caution',
-        high ? 'Risk of too much paracetamol' : 'The same medicine appears twice',
-        names(g) + (g.length === 2 ? ' both contain ' : ' all contain ') + s + '. Taking them together can mean a double dose. Please ask your pharmacist which one to keep.');
-    }
-  });
-
-  const anti = by('anticoag'), nsaid = by('nsaid'), plate = by('antiplatelet'), arb = by('arb');
-  if (anti.length && nsaid.length) {
-    add('ac-nsaid', 'w-high', 'Serious bleeding risk',
-      names(anti) + ' is a blood thinner, and ' + names(nsaid) + ' is a pain tablet of the NSAID family. Together they can cause dangerous bleeding. Please speak to your doctor before taking both.');
-  }
-  if (anti.length && plate.length) {
-    add('ac-plate', 'w-high', 'Two medicines that thin the blood',
-      names(anti) + ' and ' + names(plate) + ' both reduce clotting. Doctors sometimes combine them on purpose, but it needs careful checking. Please confirm with your doctor.');
-  }
-  if (plate.length && nsaid.length) {
-    add('plate-nsaid', 'w-caution', 'Pain tablet may weaken your aspirin or heart tablet',
-      names(nsaid) + ' can reduce the protection of ' + names(plate) + ' and irritate the stomach. Please ask your pharmacist for a safer pain option.');
-  }
-  const salts = (arr) => Object.keys(arr.reduce((o, x) => { o[x.e.salt] = 1; return o; }, {}));
-  if (nsaid.length > 1 && salts(nsaid).length > 1) {
-    add('nsaid-nsaid', 'w-caution', 'Two pain tablets of the same family',
-      names(nsaid) + ' work in the same way. Taking both raises the chance of stomach and kidney problems.');
-  }
-  if (arb.length > 1 && salts(arb).length > 1) {
-    add('arb-arb', 'w-caution', 'Two blood pressure medicines of the same family',
-      names(arb) + ' work in the same way. Taking both can drop blood pressure too far and affect the kidneys.');
-  }
-  if (nsaid.length && arb.length) {
-    add('nsaid-arb', 'w-caution', 'Pain tablet and blood pressure tablet',
-      names(nsaid) + ' can strain the kidneys and weaken the effect of ' + names(arb) + '. Please check with your doctor.');
-  }
-  const unknown = L.filter((x) => !x.e);
-  if (unknown.length) {
-    add('unknown', 'w-info', 'Not checked for interactions',
-      'We could not match ' + names(unknown) + ' to a known medicine, so it was not checked. Please ask your pharmacist.');
-  }
-  const rank = { 'w-high': 0, 'w-caution': 1, 'w-info': 2 };
-  out.sort((a, b) => rank[a.cls] - rank[b.cls]);
-  return out;
+function normalizedMedicineKey(row, slots) {
+  const normalize = (value) => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return [
+    normalize(row.name),
+    normalize(row.strength || row.dosage).replace(/\s/g, ''),
+    [...slots].sort().join(','),
+    normalize(medicationInstructionText(row))
+  ].join('\u001f');
 }
 
-/* ---------- AUTH SERVICE (mock, browser only: swap for a real provider) ---------- */
+function dateKeyInZone(date, timeZone) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: timeZone || 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const value = (type) => parts.find((part) => part.type === type).value;
+  return value('year') + '-' + value('month') + '-' + value('day');
+}
+
+function shiftDateKey(dayKey, amount) {
+  const date = new Date(dayKey + 'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate() + amount);
+  return date.toISOString().slice(0, 10);
+}
+
+function zonedDateTimeIso(dayKey, slot, timeZone) {
+  const [year, month, day] = dayKey.split('-').map(Number);
+  const target = Date.UTC(year, month - 1, day, slot.h, slot.min);
+  let timestamp = target;
+  for (let i = 0; i < 2; i++) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: timeZone || 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(new Date(timestamp));
+    const value = (type) => Number(parts.find((part) => part.type === type).value);
+    const represented = Date.UTC(
+      value('year'), value('month') - 1, value('day'),
+      value('hour'), value('minute'), value('second')
+    );
+    timestamp += target - represented;
+  }
+  return new Date(timestamp).toISOString();
+}
+
+/* ---------- authentication helpers ---------- */
 const AuthService = {
   norm(c) {
     const s = String(c || '').trim().toLowerCase();
@@ -1490,107 +1451,20 @@ const AuthService = {
     return d.length > 10 ? d.slice(-10) : d;
   },
   isEmail(s) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s); },
-  isPhone(s) { return /^[0-9]{10}$/.test(s); },
-  users() { return Store.get(KEY_USERS, []); },
-  saveUsers(u) { Store.set(KEY_USERS, u); },
-  byId(id) { return this.users().find((u) => u.id === id) || null; },
-  byCode(code) {
-    const c = String(code || '').trim().toUpperCase();
-    return this.users().find((u) => u.role === 'patient' && u.code === c) || null;
-  },
-  seedDemo() {
-    const users = this.users();
-    const demo = [
-      { id: 'demo-patient', role: 'patient', name: 'Savitri Rao', contact: 'patient@demo.care', password: 'demo1234', code: 'CARE-4829' },
-      { id: 'demo-caregiver', role: 'caregiver', name: 'Arjun Rao', contact: 'caregiver@demo.care', password: 'demo1234', patientId: 'demo-patient', channels: { dashboard: true, email: true, sms: true, whatsapp: false } }
-    ];
-    let changed = false;
-    demo.forEach((d) => { if (!users.some((u) => u.id === d.id)) { users.push(d); changed = true; } });
-    if (changed) this.saveUsers(users);
-  },
-  register(f) {
-    const users = this.users();
-    const contact = this.norm(f.contact);
-    if (users.some((u) => this.norm(u.contact) === contact)) {
-      return { ok: false, field: 'contact', msg: 'An account with this email or phone number already exists. Please Log In instead.' };
-    }
-    const user = { id: uid('u'), role: f.role, name: f.name.trim(), contact: contact, password: f.password };
-    if (f.role === 'patient') {
-      let code;
-      do { code = 'CARE-' + (1000 + Math.floor(Math.random() * 9000)); } while (users.some((u) => u.code === code));
-      user.code = code;
-    } else {
-      user.patientId = f.patientId;
-      user.channels = { dashboard: true, email: true, sms: true, whatsapp: false };
-    }
-    users.push(user);
-    this.saveUsers(users);
-    return { ok: true, user: user };
-  },
-  login(contact, password) {
-    const c = this.norm(contact);
-    const u = this.users().find((x) => this.norm(x.contact) === c);
-    if (!u || u.password !== password) return { ok: false, msg: 'We could not find an account with those details. Please check your email or phone number and password, then try again.' };
-    return { ok: true, user: u };
-  },
-  setSession(id, remember) {
-    this.clearSession();
-    if (remember) Store.set(KEY_SESSION, id); else Store.set(KEY_SESSION, id, true);
-  },
-  currentId() { return Store.get(KEY_SESSION, null, true) || Store.get(KEY_SESSION, null); },
-  clearSession() { Store.del(KEY_SESSION, true); Store.del(KEY_SESSION); },
-  updateUser(id, patch) {
-    const users = this.users();
-    const i = users.findIndex((u) => u.id === id);
-    if (i > -1) { users[i] = Object.assign({}, users[i], patch); this.saveUsers(users); }
-  }
+  isPhone(s) { return /^[0-9]{10}$/.test(s); }
 };
 
 /* ---------- DATA SERVICE (medicines, dose log, alerts) ---------- */
+const dataByPatient = new Map();
 const DataSvc = {
-  get(pid) { return Store.get(KEY_DATA + pid, null); },
-  save(pid, d) { Store.set(KEY_DATA + pid, d); },
+  get(pid) { return dataByPatient.get(pid) || null; },
+  save(pid, d) { dataByPatient.set(pid, d); },
   ensure(pid) {
     let d = this.get(pid);
     if (!d) { d = { meds: [], log: {}, alerts: [] }; this.save(pid, d); }
     return d;
   },
-  seedDemoData(pid) {
-    const now = Date.now();
-    const added = now - 8 * 86400000;
-    const mk = (name, strength, timing, food) => {
-      const e = findMed(name);
-      return { id: uid('m'), name: name, strength: strength, t: parseTiming(timing), food: food, salt: e ? e.salt : '', addedAt: added };
-    };
-    const d = {
-      meds: [
-        mk('Glycomet', '500mg', '1-0-1', 'After food'),
-        mk('Amlong', '5mg', '1-0-0', 'After food'),
-        mk('Pan 40', '40mg', '0-1-0', 'Before food'),
-        mk('Atorva', '10mg', '0-0-1', 'After food'),
-        mk('Warf', '3mg', '0-0-1', 'Any time')
-      ],
-      log: {},
-      alerts: []
-    };
-    for (let i = 6; i >= 0; i--) {
-      const day = new Date(now); day.setDate(day.getDate() - i);
-      const dk = dateKey(day);
-      d.log[dk] = {};
-      SLOTS.forEach((s, si) => {
-        const T = slotDate(dk, s).getTime();
-        if (i === 0) {
-          if (now > T + GRACE_MIN * 60000) d.log[dk][s.key] = { status: 'taken', at: T + 4 * 60000 };
-          return;
-        }
-        const missed = (i === 2 && s.key === 'a') || (i === 5 && s.key === 'n');
-        if (missed) d.log[dk][s.key] = { status: 'missed', at: T + GRACE_MIN * 60000 };
-        else d.log[dk][s.key] = { status: 'taken', at: T + (3 + ((i * 7 + si * 5) % 19)) * 60000 };
-      });
-    }
-    this.save(pid, d);
-    return d;
-  }
+  clear() { dataByPatient.clear(); }
 };
 
 /* ---------- dose engine ---------- */
@@ -1602,8 +1476,13 @@ function slotStatus(data, dk, slot, nowMs) {
   const items = medsFor(data, dk, slot);
   if (!items.length) return { status: 'na', items: items, entry: null };
   const entry = (data.log[dk] || {})[slot.key] || null;
-  if (entry) return { status: entry.status === 'taken' ? 'ok' : 'bad', items: items, entry: entry };
+  if (entry && entry.status === 'taken') return { status: 'ok', items: items, entry: entry };
+  if (entry && entry.status === 'missed') return { status: 'bad', items: items, entry: entry };
   const T = slotDate(dk, slot).getTime();
+  if (data.remote && !entry) return { status: 'na', items: [], entry: null };
+  if (entry && entry.status === 'pending') {
+    return { status: nowMs >= T ? 'due' : 'up', items: items, entry: entry };
+  }
   if (nowMs >= T + GRACE_MIN * 60000) return { status: 'bad', items: items, entry: null };
   if (nowMs >= T) return { status: 'due', items: items, entry: null };
   return { status: 'up', items: items, entry: null };
@@ -1619,72 +1498,6 @@ function dayStats(data, dk, nowMs) {
   });
   return { taken: taken, missed: missed, pend: pend, dots: dots };
 }
-/* After the 30-minute grace period a dose with no entry becomes a recorded miss.
-   Today's misses also raise a caregiver alert. */
-function sweep(pid) {
-  const data = DataSvc.get(pid);
-  if (!data) return false;
-  const now = Date.now();
-  let changed = false;
-  for (let i = 0; i <= 6; i++) {
-    const day = new Date(now); day.setDate(day.getDate() - i);
-    const dk = dateKey(day);
-    SLOTS.forEach((s) => {
-      const st = slotStatus(data, dk, s, now);
-      if (st.status === 'bad' && !st.entry) {
-        data.log[dk] = data.log[dk] || {};
-        data.log[dk][s.key] = { status: 'missed', at: now };
-        changed = true;
-        if (i === 0) data.alerts.push({ id: uid('al'), date: dk, slot: s.key, createdAt: now, resolved: false, simulated: false });
-      }
-    });
-  }
-  if (changed) DataSvc.save(pid, data);
-  return changed;
-}
-
-/* ---------- OCR SERVICE (simulated: swap for a real vision API) ---------- */
-const SAMPLES = [
-  {
-    id: 'thyroid', title: 'Thyroid check-up', desc: 'Two clear lines. No warnings expected.',
-    header: 'Dr. R. Nair  ·  Clinic', lines: ['Tab Thyronorm 50  1-0-0  B/F', 'Tab Telma 40  1-0-0  A/F'],
-    rows: [
-      { name: 'Thyronorm', strength: '50mcg', timing: '1-0-0', food: 'Before food' },
-      { name: 'Telma', strength: '40mg', timing: '1-0-0', food: 'After food' }
-    ]
-  },
-  {
-    id: 'pain', title: 'Fever and joint pain', desc: 'Adds a pain tablet. Watch the warnings fire.',
-    header: 'Dr. K. Sharma  ·  Clinic', lines: ['Tab Brufen 400  1-0-1  A/F', 'Tab Dolo 650  1-1-1', 'Tab Crocin 500  0-0-1'],
-    rows: [
-      { name: 'Brufen', strength: '400mg', timing: '1-0-1', food: 'After food' },
-      { name: 'Dolo 650', strength: '650mg', timing: '1-1-1', food: 'After food' },
-      { name: 'Crocin', strength: '500mg', timing: '0-0-1', food: 'After food' }
-    ]
-  },
-  {
-    id: 'heart', title: 'Heart clinic visit', desc: 'One hard-to-read line to correct.',
-    header: 'Dr. A. Pillai  ·  Cardiology', lines: ['Tab Ecosprin 7S  1-0-0  A/F', 'Tab Clopitab 75  0-1-0'],
-    rows: [
-      { name: 'Ecosprin', strength: '7S mg', timing: '1-0-0', food: 'After food', low: true },
-      { name: 'Clopitab', strength: '75mg', timing: '0-1-0', food: 'After food' }
-    ]
-  }
-];
-const OcrService = {
-  available: false, /* set true once a real scanning service is connected */
-  read(input, opts) {
-    return new Promise((resolve) => {
-      if (input.kind === 'sample') {
-        if (opts.slow) { setTimeout(() => resolve({ fallback: true, sample: input.sample }), 2600); }
-        else { setTimeout(() => resolve({ fallback: false, sample: input.sample }), 1700); }
-      } else {
-        setTimeout(() => resolve({ manual: true }), 1500);
-      }
-    });
-  }
-};
-
 /* ---------- spoken reminders ---------- */
 const LANGS = [
   { id: 'en', tag: 'en-IN', label: 'English', slots: { m: 'morning', a: 'afternoon', n: 'night' },
@@ -1697,54 +1510,100 @@ const LANGS = [
     say: (slot, list) => 'வணக்கம். உங்கள் ' + slot + ' மருந்துகளை எடுத்துக்கொள்ள வேண்டிய நேரம் இது: ' + list + '. மருந்தை எடுத்த பிறகு Mark as Taken பொத்தானை அழுத்தவும்.' }
 ];
 const LANG_NAMES = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil' };
-const CHANNELS = [
-  { key: 'dashboard', label: 'Dashboard banner' },
-  { key: 'email', label: 'Email' },
-  { key: 'sms', label: 'SMS' },
-  { key: 'whatsapp', label: 'WhatsApp' }
-];
-
 /* =====================================================================
    COMPONENT
    ===================================================================== */
-const FB_KEY = 'mac.feedback.v1';
-function loadFb() { try { const x = JSON.parse(localStorage.getItem(FB_KEY) || '[]'); return Array.isArray(x) ? x.slice(0, 6) : []; } catch (e) { return []; } }
-
 class Component extends DCLogic {
   constructor(...args) {
     super(...args);
-    AuthService.seedDemo();
-    if (!DataSvc.get('demo-patient')) DataSvc.seedDemoData('demo-patient');
-    const sid = AuthService.currentId();
-    const u = sid ? AuthService.byId(sid) : null;
+    clearLegacyLocalHealthData();
+    const alertPrefs = Object.assign({ bannerOn: true, browserOn: false }, Store.get('mac.alert-prefs.v1', {}));
+    if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') alertPrefs.browserOn = false;
     this.state = {
-      view: u ? 'dash' : 'landing',
-      userId: u ? u.id : null,
+      view: 'landing',
+      userId: null,
       cf: { role: 'patient', name: '', contact: '', pass: '', show: false, code: '' },
       ce: {},
       lf: { contact: '', pass: '', show: false, remember: true },
       le: {},
+      otp: { message: '', token: '', error: '' },
       welcome: false,
       showLogout: false,
       lang: 'en',
       speaking: null,
+      interactionWarnings: [],
+      interactionError: '',
+      interactionChecked: false,
       paused: false,
-      fbRate: 0, fbName: '', fbText: '', fbNotes: loadFb(),
+      alertPrefs: alertPrefs,
+      testingMissedDose: false,
+      testAlertId: null,
+      carePairCode: '',
       reduced: false,
-      heroTaken: false,
       theme: (Store.get('mac.theme.v1', 'light') === 'dark' ? 'dark' : 'light'),
-      split: false,
       toast: '',
       rmId: null,
       tick: 0,
-      scan: { open: false, step: 'choose', slow: false, source: '', sampleId: '', preview: '', rows: [], note: '', formErr: '', stage: 0, stuck: false }
+      scan: { open: false, step: 'choose', source: '', preview: '', rows: [], note: '', error: '', formErr: '', interactionWarnings: [], interactionError: '', interactionChecked: false, stage: 0, saving: false }
     };
     this._rid = 0;
     this._timers = [];
+    this._scanRequestId = 0;
+    this._supabase = null;
+    this._remoteUser = null;
+    this._remotePatient = null;
+    this._remoteDoseLogs = null;
+    this._remoteDosePatientId = null;
+    this._realtimeChannel = null;
+    this._realtimePatientId = null;
+    this._remoteRefreshTimer = null;
+    this._remoteMissedCheckAt = 0;
+    this._dashboardInteractionRequestId = 0;
+    this._scanInteractionRequestId = 0;
+    this._scanInteractionTimer = null;
+    this._dismissedAlertIds = new Set();
+    this._otpChallenge = null;
+    this._savingPrescription = false;
+    this._lastScanInput = null;
+    this._alertAudioContext = null;
   }
 
   /* ----- lifecycle ----- */
   componentDidMount() {
+    const syncIcon = (use) => {
+      const href = use.getAttribute('data-href') || '';
+      if (/^#[A-Za-z][\w-]*$/.test(href)) use.setAttribute('href', href);
+      else use.removeAttribute('href');
+    };
+    const syncUrl = (element, sourceAttr, targetAttr) => {
+      const source = element.getAttribute(sourceAttr) || '';
+      if (source && !/[{}]/.test(source)) element.setAttribute(targetAttr, source);
+      else element.removeAttribute(targetAttr);
+    };
+    const syncDynamic = (node) => {
+      if (node.matches && node.matches('use[data-href]')) syncIcon(node);
+      if (node.matches && node.matches('[data-src]')) syncUrl(node, 'data-src', 'src');
+      if (node.matches && node.matches('[data-poster]')) syncUrl(node, 'data-poster', 'poster');
+      if (node.querySelectorAll) node.querySelectorAll('use[data-href],[data-src],[data-poster]').forEach((element) => {
+        if (element.matches('use[data-href]')) syncIcon(element);
+        if (element.hasAttribute('data-src')) syncUrl(element, 'data-src', 'src');
+        if (element.hasAttribute('data-poster')) syncUrl(element, 'data-poster', 'poster');
+      });
+    };
+    this._iconObserver = new MutationObserver((records) => records.forEach((record) => {
+      if (record.type === 'attributes') {
+        syncDynamic(record.target);
+        return;
+      }
+      record.addedNodes.forEach((node) => { if (node.nodeType === 1) syncDynamic(node); });
+    }));
+    this._iconObserver.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-href', 'data-src', 'data-poster']
+    });
+    syncDynamic(document.body);
     try {
       const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
       if (mq && mq.matches) this.setState({ reduced: true });
@@ -1753,12 +1612,11 @@ class Component extends DCLogic {
     window.addEventListener('storage', this._onStorage);
     this._iv = setInterval(() => {
       const u = this.user();
-      const p = this.patientOf(u);
-      if (p) { DataSvc.ensure(p.id); sweep(p.id); }
+      if (u && u.isRemote && Date.now() - this._remoteMissedCheckAt >= 60000) {
+        this.checkRemoteMissedDoses();
+      }
       this.setState({ tick: Date.now() });
     }, 5000);
-    const u0 = this.user(); const p0 = this.patientOf(u0);
-    if (p0) sweep(p0.id);
     this._pm = (e) => {
       if (this._raf) return;
       this._raf = requestAnimationFrame(() => {
@@ -1774,6 +1632,7 @@ class Component extends DCLogic {
     document.addEventListener('pointermove', this._pm);
     this.ensureVideos();
     this.applyTheme();
+    this.restoreSupabaseSession();
   }
   componentDidUpdate() { this.ensureVideos(); this.applyTheme(); }
   applyTheme() {
@@ -1791,9 +1650,17 @@ class Component extends DCLogic {
   componentWillUnmount() {
     try {
       window.removeEventListener('storage', this._onStorage);
+      if (this._iconObserver) this._iconObserver.disconnect();
       document.removeEventListener('pointermove', this._pm);
       clearInterval(this._iv);
       this._timers.forEach(clearTimeout);
+      clearTimeout(this._remoteRefreshTimer);
+      clearTimeout(this._scanInteractionTimer);
+      if (this._realtimeChannel && this._supabase) {
+        this._supabase.removeChannel(this._realtimeChannel).catch((error) => {
+          console.warn('Could not close the Supabase live channel:', error.message);
+        });
+      }
       if (window.speechSynthesis) window.speechSynthesis.cancel();
     } catch (e) { /* ignore */ }
   }
@@ -1807,26 +1674,19 @@ class Component extends DCLogic {
   }
 
   /* ----- who am I ----- */
-  user() { return this.state.userId ? AuthService.byId(this.state.userId) : null; }
+  user() {
+    if (this._remoteUser && this._remoteUser.id === this.state.userId) return this._remoteUser;
+    return null;
+  }
   patientOf(u) {
     if (!u) return null;
     if (u.role === 'patient') return u;
-    return u.patientId ? AuthService.byId(u.patientId) : null;
+    return u.isRemote ? this._remotePatient : null;
   }
   toast(text) {
     this.setState({ toast: text });
     clearTimeout(this._toastT);
     this._toastT = setTimeout(() => this.setState({ toast: '' }), 4600);
-  }
-
-  sendFb(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    const S = this.state; const text = (S.fbText || '').trim();
-    if (!S.fbRate || !text) return;
-    const notes = [{ name: (S.fbName || '').trim() || 'A friend', text: text, rating: S.fbRate }].concat(S.fbNotes || []).slice(0, 6);
-    try { localStorage.setItem(FB_KEY, JSON.stringify(notes)); } catch (x) { /* ignore */ }
-    this.setState({ fbNotes: notes, fbText: '', fbRate: 0 });
-    this.toast('Thank you. Your feedback has been added.');
   }
 
   goSection(id) {
@@ -1840,10 +1700,429 @@ class Component extends DCLogic {
   goCreate() { if (this.user()) { this.goHome(); return; } this.setState({ view: 'create', ce: {}, welcome: false }); this.scrollTop(); }
   scrollTop() { try { window.scrollTo(0, 0); } catch (e) { /* ignore */ } }
 
+  async supabaseClient() {
+    if (!this._supabase) this._supabase = await window.getSupabaseClient();
+    return this._supabase;
+  }
+  generatePairingCode() {
+    const digits = new Uint32Array(1);
+    window.crypto.getRandomValues(digits);
+    return 'CARE-' + String(1000 + (digits[0] % 9000));
+  }
+  async loadRemoteMeds(supabase, patientId) {
+    const { data: meds, error } = await supabase
+      .from('medications')
+      .select('id,brand_name,generic_salt,dosage,schedule_slots,instructions,start_date')
+      .eq('patient_id', patientId)
+      .eq('is_active', true);
+    if (error) throw new Error('Could not load saved medicines: ' + error.message);
+
+    const data = DataSvc.ensure(patientId);
+    data.remote = true;
+    data.meds = (meds || []).map((med) => ({
+      id: med.id,
+      name: med.brand_name,
+      strength: med.dosage || '',
+      salt: med.generic_salt || '',
+      t: parseTiming(timingFromSlots(med.schedule_slots || [])),
+      food: med.instructions || 'Meal timing not specified',
+      addedAt: med.start_date ? new Date(med.start_date + 'T00:00:00').getTime() : 0
+    }));
+    DataSvc.save(patientId, data);
+  }
+  async loadRemoteDoseLogs(supabase, patient) {
+    const timeZone = patient.timezone || 'Asia/Kolkata';
+    const today = dateKeyInZone(new Date(), timeZone);
+    const firstDay = shiftDateKey(today, -6);
+    const nextDay = shiftDateKey(today, 1);
+    const start = zonedDateTimeIso(firstDay, { h: 0, min: 0 }, timeZone);
+    const end = zonedDateTimeIso(nextDay, { h: 0, min: 0 }, timeZone);
+    const { data: rows, error } = await supabase
+      .from('dose_logs')
+      .select('id,medication_id,patient_id,slot,scheduled_for,status,taken_at')
+      .eq('patient_id', patient.id)
+      .gte('scheduled_for', start)
+      .lt('scheduled_for', end)
+      .order('scheduled_for', { ascending: true });
+    if (error) throw new Error('Could not load dose history: ' + error.message);
+
+    this._remoteDoseLogs = rows || [];
+    this._remoteDosePatientId = patient.id;
+    const data = DataSvc.ensure(patient.id);
+    data.log = {};
+    const slotKeys = { morning: 'm', afternoon: 'a', night: 'n', m: 'm', a: 'a', n: 'n' };
+    const grouped = new Map();
+    this._remoteDoseLogs.forEach((row) => {
+      const dayKey = dateKeyInZone(new Date(row.scheduled_for), timeZone);
+      const slotKey = slotKeys[String(row.slot || '').toLowerCase()];
+      if (!slotKey) return;
+      const key = dayKey + '|' + slotKey;
+      const group = grouped.get(key) || [];
+      group.push(row);
+      grouped.set(key, group);
+    });
+    grouped.forEach((group, key) => {
+      const [dayKey, slotKey] = key.split('|');
+      const statuses = group.map((row) => row.status);
+      let status = '';
+      if (statuses.includes('missed')) status = 'missed';
+      else if (statuses.length && statuses.every((item) => item === 'taken')) status = 'taken';
+      if (!status) status = statuses.includes('pending') ? 'pending' : '';
+      if (!status) return;
+      const at = group.reduce((latest, row) => {
+        const time = new Date(row.taken_at || row.scheduled_for).getTime();
+        return status === 'taken' && time > latest ? time : latest;
+      }, 0);
+      const due = new Date(group[0].scheduled_for).getTime();
+      data.log[dayKey] = data.log[dayKey] || {};
+      data.log[dayKey][slotKey] = {
+        status,
+        at: at || due,
+        late: status === 'taken' && at > due + GRACE_MIN * 60000
+      };
+    });
+    DataSvc.save(patient.id, data);
+  }
+  async loadRemoteAlerts(supabase, patient) {
+    const { data: alerts, error } = await supabase
+      .from('alerts')
+      .select('*')
+      .eq('patient_id', patient.id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) throw new Error('Could not load caregiver alerts: ' + error.message);
+
+    const timeZone = patient.timezone || 'Asia/Kolkata';
+    const slotKeys = { morning: 'm', afternoon: 'a', night: 'n', m: 'm', a: 'a', n: 'n' };
+    const data = DataSvc.ensure(patient.id);
+    data.alerts = (alerts || []).map((alert) => {
+      const dose = this._remoteDoseLogs && this._remoteDoseLogs.find((row) => row.id === alert.dose_log_id);
+      const rawSlot = alert.slot || alert.dose_slot || (dose && dose.slot) || 'morning';
+      const slot = slotKeys[String(rawSlot).toLowerCase()] || 'm';
+      const createdAt = new Date(alert.created_at || Date.now()).getTime();
+      const doseTaken = alert.type === 'missed_dose' && dose && dose.status === 'taken';
+      return {
+        id: alert.id,
+        date: dose ? dateKeyInZone(new Date(dose.scheduled_for), timeZone) : dateKeyInZone(new Date(createdAt), timeZone),
+        slot,
+        createdAt,
+        resolved: alert.read === true || this._dismissedAlertIds.has(alert.id) || doseTaken,
+        title: String(alert.type || '').replace(/_/g, ' '),
+        message: String(alert.message || 'A dose needs attention.')
+      };
+    });
+    DataSvc.save(patient.id, data);
+  }
+  async refreshRemotePatientData(supabase, patientId) {
+    const patient = this._remotePatient && this._remotePatient.id === patientId
+      ? this._remotePatient
+      : this._remoteUser && this._remoteUser.id === patientId
+        ? this._remoteUser
+        : null;
+    if (!patient) return;
+    const previousAlerts = new Set((DataSvc.get(patientId)?.alerts || []).map((alert) => alert.id));
+    await this.loadRemoteMeds(supabase, patientId);
+    await this.loadRemoteDoseLogs(supabase, patient);
+    await this.loadRemoteAlerts(supabase, patient);
+    const currentAlerts = DataSvc.ensure(patientId).alerts;
+    currentAlerts.filter((alert) => !alert.resolved && !previousAlerts.has(alert.id))
+      .forEach((alert) => this.playAlertNotification(alert));
+    this.setState({ tick: Date.now() });
+    this.refreshDashboardInteractions(patient.id);
+  }
+  startRealtime(supabase, patientId) {
+    if (!patientId) return;
+    if (this._realtimeChannel && this._realtimePatientId === patientId) return;
+    if (this._realtimeChannel) {
+      supabase.removeChannel(this._realtimeChannel).catch((error) => {
+        console.warn('Could not replace the Supabase live channel:', error.message);
+      });
+    }
+    this._realtimePatientId = patientId;
+    this._realtimeChannel = supabase
+      .channel('medication-live-' + patientId)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'dose_logs',
+        filter: 'patient_id=eq.' + patientId
+      }, () => this.scheduleRemoteRefresh(supabase, patientId))
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'alerts',
+        filter: 'patient_id=eq.' + patientId
+      }, () => this.scheduleRemoteRefresh(supabase, patientId))
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'medications',
+        filter: 'patient_id=eq.' + patientId
+      }, () => this.scheduleRemoteRefresh(supabase, patientId))
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'caregiver_links',
+        filter: 'patient_id=eq.' + patientId
+      }, () => this.scheduleRemoteRefresh(supabase, patientId))
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          this.toast('Live updates are unavailable. Check that Supabase Realtime is enabled for dose_logs and alerts.');
+        }
+      });
+  }
+  scheduleRemoteRefresh(supabase, patientId) {
+    clearTimeout(this._remoteRefreshTimer);
+    this._remoteRefreshTimer = setTimeout(() => {
+      this.refreshRemotePatientData(supabase, patientId).catch((error) => {
+        console.error('Live medication refresh failed:', error.message);
+        this.toast(error.message || 'Could not refresh live medication data.');
+      });
+    }, 120);
+  }
+  async checkInteractionApi(incomingMedicines, activeMedicines) {
+    const response = await fetch('/api/check-interactions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ incomingMedicines, activeMedicines })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not check medicine interactions.');
+    return Array.isArray(result.warnings) ? result.warnings : [];
+  }
+  async refreshDashboardInteractions(patientId) {
+    const requestId = ++this._dashboardInteractionRequestId;
+    const data = DataSvc.ensure(patientId);
+    this.setState({ interactionChecked: false, interactionError: '' });
+    try {
+      const warnings = await this.checkInteractionApi([], data.meds);
+      if (requestId !== this._dashboardInteractionRequestId || this.patientOf(this.user())?.id !== patientId) return;
+      this.setState({ interactionWarnings: warnings, interactionError: '', interactionChecked: true });
+    } catch (error) {
+      if (requestId !== this._dashboardInteractionRequestId) return;
+      console.error('Medicine interaction check failed:', error.message);
+      this.setState({
+        interactionWarnings: [],
+        interactionError: 'The interaction checker could not be reached. Ask your doctor or pharmacist to review the medicine list.',
+        interactionChecked: false
+      });
+    }
+  }
+  refreshScanInteractions(rows) {
+    clearTimeout(this._scanInteractionTimer);
+    const requestId = ++this._scanInteractionRequestId;
+    const scanRows = rows || this.state.scan.rows;
+    this._scanInteractionTimer = setTimeout(async () => {
+      const patient = this.patientOf(this.user());
+      if (!patient || !this.state.scan.open) return;
+      const active = DataSvc.ensure(patient.id).meds;
+      try {
+        const warnings = await this.checkInteractionApi(scanRows, active);
+        if (requestId !== this._scanInteractionRequestId || !this.state.scan.open) return;
+        this.setScan({ interactionWarnings: warnings, interactionError: '', interactionChecked: true });
+      } catch (error) {
+        if (requestId !== this._scanInteractionRequestId || !this.state.scan.open) return;
+        console.error('Prescription interaction check failed:', error.message);
+        this.setScan({
+          interactionWarnings: [],
+          interactionError: 'The interaction checker could not be reached. Ask your doctor or pharmacist to review these medicines.',
+          interactionChecked: false
+        });
+      }
+    }, 250);
+  }
+  async checkRemoteMissedDoses(options) {
+    const config = options || {};
+    if (this._remoteMissedCheckRunning) {
+      if (config.throwOnError) throw new Error('An overdue-dose check is already running. Please try again shortly.');
+      return;
+    }
+    this._remoteMissedCheckRunning = true;
+    this._remoteMissedCheckAt = Date.now();
+    try {
+      const supabase = await this.supabaseClient();
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw new Error(sessionError.message);
+      if (!sessionData.session) throw new Error('Your session expired. Log in again.');
+      const response = await fetch('/api/check-missed-doses', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + sessionData.session.access_token }
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not check overdue doses.');
+      if (result.markedMissed > 0) {
+        const patient = this.patientOf(this.user());
+        if (patient) await this.refreshRemotePatientData(supabase, patient.id);
+      }
+      return result;
+    } catch (error) {
+      console.error('Remote missed-dose check failed:', error.message);
+      if (config.throwOnError) throw error;
+      this.toast(error.message || 'Could not check overdue doses.');
+      return null;
+    } finally {
+      this._remoteMissedCheckRunning = false;
+    }
+  }
+  async loadRemotePatientForCaregiver(supabase, caregiverId) {
+    const { data: link, error: linkError } = await supabase
+      .from('caregiver_links')
+      .select('patient_id')
+      .eq('caregiver_id', caregiverId)
+      .maybeSingle();
+    if (linkError) throw new Error('Could not load the linked patient: ' + linkError.message);
+    if (!link) return null;
+
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('id,role,full_name,contact,pairing_code,preferred_language,timezone')
+      .eq('id', link.patient_id)
+      .single();
+    if (error) throw new Error('Could not load the linked patient profile: ' + error.message);
+    return {
+      id: profile.id,
+      role: profile.role,
+      name: profile.full_name,
+      contact: profile.contact,
+      code: profile.pairing_code,
+      lang: profile.preferred_language,
+      timezone: profile.timezone,
+      isRemote: true
+    };
+  }
+  async linkCaregiver() {
+    const user = this.user();
+    const code = String(this.state.carePairCode || '').trim().toUpperCase();
+    if (!user || user.role !== 'caregiver' || !user.isRemote) return;
+    if (!/^CARE-\d{4}$/.test(code)) {
+      this.toast('Enter the patient’s four-digit CARE-#### pairing code.');
+      return;
+    }
+    try {
+      const supabase = await this.supabaseClient();
+      const { error } = await supabase.rpc('link_with_pairing_code', { p_code: code });
+      if (error) throw new Error(error.message);
+      this._remotePatient = await this.loadRemotePatientForCaregiver(supabase, user.id);
+      if (!this._remotePatient) throw new Error('The pairing completed, but no linked patient profile was returned.');
+      await this.loadRemoteMeds(supabase, this._remotePatient.id);
+      await this.loadRemoteDoseLogs(supabase, this._remotePatient);
+      await this.loadRemoteAlerts(supabase, this._remotePatient);
+      this.startRealtime(supabase, this._remotePatient.id);
+      this.refreshDashboardInteractions(this._remotePatient.id);
+      this.setState({ carePairCode: '', tick: Date.now() });
+      this.toast('Patient linked. Their live medicine and dose updates are now available.');
+    } catch (error) {
+      this.toast('Could not link that patient: ' + (error.message || 'Please verify the code and try again.'));
+    }
+  }
+  async completeSupabaseSignIn(supabase, session) {
+    if (!session || !session.user) throw new Error('Supabase did not return a signed-in session.');
+    const metadata = session.user.user_metadata || {};
+    let { data: profile, error } = await supabase
+      .from('profiles')
+      .select('id,role,full_name,contact,pairing_code,preferred_language,timezone')
+      .eq('id', session.user.id)
+      .maybeSingle();
+    if (error) throw new Error('Could not load your profile: ' + error.message);
+    if (!profile) {
+      if (!['patient', 'caregiver'].includes(metadata.role) || !metadata.full_name) {
+        throw new Error('Your account profile is missing. Please contact support before using the dashboard.');
+      }
+      const { data: created, error: createError } = await supabase
+        .from('profiles')
+        .upsert({
+          id: session.user.id,
+          role: metadata.role,
+          full_name: metadata.full_name,
+          contact: session.user.email || session.user.phone || '',
+          pairing_code: metadata.role === 'patient' ? (metadata.pairing_code || this.generatePairingCode()) : null,
+          preferred_language: metadata.preferred_language || 'en'
+        })
+        .select('id,role,full_name,contact,pairing_code,preferred_language,timezone')
+        .single();
+      if (createError) throw new Error('Could not create your profile: ' + createError.message);
+      profile = created;
+    }
+    if (profile.role === 'patient' && !profile.pairing_code) {
+      const pairingCode = metadata.pairing_code || this.generatePairingCode();
+      const { data: updatedProfile, error: codeError } = await supabase
+        .from('profiles')
+        .update({ pairing_code: pairingCode })
+        .eq('id', session.user.id)
+        .select('id,role,full_name,contact,pairing_code,preferred_language,timezone')
+        .single();
+      if (codeError) throw new Error('Could not create your patient pairing code: ' + codeError.message);
+      profile = updatedProfile;
+    }
+
+    const user = {
+      id: profile.id,
+      role: profile.role,
+      name: profile.full_name,
+      contact: profile.contact,
+      code: profile.pairing_code,
+      lang: profile.preferred_language,
+      timezone: profile.timezone,
+      isRemote: true
+    };
+    this._remoteUser = user;
+    this._remotePatient = profile.role === 'patient' ? user : null;
+    this.setState({
+      userId: user.id,
+      view: 'dash',
+      welcome: false,
+      otp: { message: '', token: '', error: '' },
+      le: {},
+      ce: {}
+    });
+
+    if (user.role === 'caregiver') {
+      const pending = Store.get('mac.pending-pairing.v1', null, true);
+      if (pending && AuthService.norm(pending.contact) === AuthService.norm(user.contact)) {
+        const { error: pairingError } = await supabase.rpc('link_with_pairing_code', {
+          p_code: pending.code
+        });
+        if (pairingError) this.toast('Account signed in, but patient linking failed: ' + pairingError.message);
+        else Store.del('mac.pending-pairing.v1', true);
+      }
+      this._remotePatient = await this.loadRemotePatientForCaregiver(supabase, user.id);
+    }
+
+    const patient = this.patientOf(user);
+    this._dismissedAlertIds = new Set();
+    if (patient) {
+      await this.loadRemoteMeds(supabase, patient.id);
+      await this.loadRemoteDoseLogs(supabase, patient);
+      await this.loadRemoteAlerts(supabase, patient);
+      this.startRealtime(supabase, patient.id);
+      this.refreshDashboardInteractions(patient.id);
+    } else {
+      this._remoteDoseLogs = null;
+      this._remoteDosePatientId = null;
+      this.setState({ interactionWarnings: [], interactionError: '', interactionChecked: false });
+    }
+    this.setState({ tick: Date.now() });
+    this.scrollTop();
+  }
+  async restoreSupabaseSession() {
+    try {
+      const supabase = await this.supabaseClient();
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (data.session) await this.completeSupabaseSignIn(supabase, data.session);
+    } catch (error) {
+      console.error('Supabase session restore failed:', error.message);
+    }
+  }
+
   /* ----- create account ----- */
   setCf(patch) { this.setState({ cf: Object.assign({}, this.state.cf, patch) }); }
   setLf(patch) { this.setState({ lf: Object.assign({}, this.state.lf, patch) }); }
-  submitCreate(e) {
+  supabasePhone(contact) {
+    const digits = String(contact || '').replace(/\D/g, '');
+    return digits.length === 10 ? '+91' + digits : String(contact || '').trim();
+  }
+  async submitCreate(e) {
     if (e && e.preventDefault) e.preventDefault();
     const form = e && (e.currentTarget || e.target);
     const q = (id, fb) => { try { const el = form && form.querySelector ? form.querySelector('#' + id) : null; return el ? el.value : fb; } catch (x) { return fb; } };
@@ -1861,57 +2140,132 @@ class Component extends DCLogic {
     if (!f.contact) ce.contact = 'Please enter an email address or a phone number.';
     else if (!AuthService.isEmail(norm) && !AuthService.isPhone(norm)) ce.contact = 'This does not look like an email address or a 10-digit phone number. Please check it.';
     if (f.password.length < 6) ce.pass = 'Please choose a password with at least 6 characters.';
-    let patient = null;
     if (f.role === 'caregiver') {
       if (!f.code) ce.code = 'Please enter the patient pairing code, for example CARE-4829.';
-      else {
-        patient = AuthService.byCode(f.code);
-        if (!patient) ce.code = 'We could not find that code. Please check it with the patient and try again.';
-      }
     }
     this.setCf({ name: f.name, contact: f.contact, pass: f.password, code: f.code });
     if (Object.keys(ce).length) { this.setState({ ce: ce }); return; }
-    const r = AuthService.register({ role: f.role, name: f.name, contact: f.contact, password: f.password, patientId: patient ? patient.id : null });
-    if (!r.ok) { const c2 = {}; c2[r.field || 'form'] = r.msg; this.setState({ ce: c2 }); return; }
-    AuthService.setSession(r.user.id, true);
-    if (r.user.role === 'patient') DataSvc.ensure(r.user.id);
-    this.setState({
-      userId: r.user.id, ce: {},
-      cf: { role: 'patient', name: '', contact: '', pass: '', show: false, code: '' },
-      view: r.user.role === 'patient' ? 'create' : 'dash',
-      welcome: r.user.role === 'patient'
-    });
-    this.scrollTop();
-    if (r.user.role === 'caregiver') this.toast('Your account is ready. You are now following ' + firstName(patient.name) + '.');
+    try {
+      const supabase = await this.supabaseClient();
+      const metadata = {
+        role: f.role,
+        full_name: f.name,
+        preferred_language: this.state.lang,
+        pairing_code: f.role === 'patient' ? this.generatePairingCode() : null
+      };
+      const result = AuthService.isEmail(norm)
+        ? await supabase.auth.signUp({
+          email: norm,
+          password: f.password,
+          options: { data: metadata }
+        })
+        : await supabase.auth.signUp({
+          phone: this.supabasePhone(f.contact),
+          password: f.password,
+          options: { data: metadata }
+        });
+      if (result.error) throw result.error;
+      if (f.role === 'caregiver') {
+        Store.set('mac.pending-pairing.v1', { contact: norm, code: f.code }, true);
+      }
+
+      this.setState({
+        ce: {},
+        cf: { role: 'patient', name: '', contact: '', pass: '', show: false, code: '' }
+      });
+
+      if (!AuthService.isEmail(norm)) {
+        if (result.data.session) {
+          await this.completeSupabaseSignIn(supabase, result.data.session);
+        } else {
+          this._otpChallenge = { phone: this.supabasePhone(f.contact), remember: true };
+          this.setState({
+            view: 'otp',
+            otp: { message: 'We sent a one-time code by SMS. Enter it to finish creating your account.', token: '', error: '' }
+          });
+        }
+        return;
+      }
+
+      if (result.data.session) {
+        await this.completeSupabaseSignIn(supabase, result.data.session);
+      } else {
+        this.setState({ view: 'login' });
+        this.toast('Account created. Verify your email, then log in.');
+      }
+    } catch (error) {
+      this.setState({ ce: { form: error.message || 'Account creation failed. Please try again.' } });
+    }
   }
   finishWelcome() { this.setState({ welcome: false, view: 'dash' }); this.scrollTop(); }
 
   /* ----- log in / log out ----- */
-  submitLogin(e) {
+  async submitLogin(e) {
     if (e && e.preventDefault) e.preventDefault();
     const form = e && (e.currentTarget || e.target);
     const q = (id, fb) => { try { const el = form && form.querySelector ? form.querySelector('#' + id) : null; return el ? el.value : fb; } catch (x) { return fb; } };
     const lf = this.state.lf;
     const contact = String(q('l-contact', lf.contact) || '').trim();
     const pass = String(q('l-pass', lf.pass) || '');
-    if (!contact || !pass) {
+    const phoneLogin = AuthService.isPhone(AuthService.norm(contact));
+    if (!contact || (!phoneLogin && !pass)) {
       this.setLf({ contact: contact, pass: pass });
-      this.setState({ le: { form: 'Please enter your email or phone number and your password.' } });
+      this.setState({ le: { form: 'Enter your email and password, or your phone number to receive an SMS code.' } });
       return;
     }
-    const r = AuthService.login(contact, pass);
-    if (!r.ok) { this.setLf({ contact: contact, pass: pass }); this.setState({ le: { form: r.msg } }); return; }
-    AuthService.setSession(r.user.id, lf.remember);
-    const p = this.patientOf(r.user);
-    if (p) DataSvc.ensure(p.id);
-    this.setState({ userId: r.user.id, view: 'dash', le: {}, lf: { contact: '', pass: '', show: false, remember: lf.remember }, split: false });
-    this.scrollTop();
+    try {
+      const supabase = await this.supabaseClient();
+      if (phoneLogin) {
+        const phone = this.supabasePhone(contact);
+        const { error } = await supabase.auth.signInWithOtp({
+          phone,
+          options: { shouldCreateUser: false }
+        });
+        if (error) throw error;
+        this._otpChallenge = { phone: phone, remember: lf.remember };
+        this.setState({
+          view: 'otp',
+          le: {},
+          otp: { message: 'We sent a one-time code by SMS. Enter it to log in.', token: '', error: '' }
+        });
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: AuthService.norm(contact),
+        password: pass
+      });
+      if (error) throw error;
+      await this.completeSupabaseSignIn(supabase, data.session);
+    } catch (error) {
+      this.setState({ le: { form: error.message || 'Log in failed. Please check your details and try again.' } });
+    }
   }
-  fillDemo(which) {
-    const c = which === 'patient' ? 'patient@demo.care' : 'caregiver@demo.care';
-    this.setLf({ contact: c, pass: 'demo1234' });
-    this.setState({ le: {} });
-    this.toast('Demo details filled in. Now press Log In.');
+  async submitOtp(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const challenge = this._otpChallenge;
+    const token = String(this.state.otp.token || '').trim();
+    if (!challenge || !token) {
+      this.setState({ otp: Object.assign({}, this.state.otp, { error: 'Enter the SMS code to continue.' }) });
+      return;
+    }
+    try {
+      const supabase = await this.supabaseClient();
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: challenge.phone,
+        token: token,
+        type: 'sms'
+      });
+      if (error) throw error;
+      this._otpChallenge = null;
+      await this.completeSupabaseSignIn(supabase, data.session);
+    } catch (error) {
+      this.setState({ otp: Object.assign({}, this.state.otp, { error: error.message || 'The code could not be verified.' }) });
+    }
+  }
+  cancelOtp() {
+    this._otpChallenge = null;
+    this.setState({ view: 'login', otp: { message: '', token: '', error: '' } });
   }
   requestLogout() {
     const u = this.user();
@@ -1919,69 +2273,158 @@ class Component extends DCLogic {
     if (u.role === 'patient') this.setState({ showLogout: true });
     else this.doLogout();
   }
-  doLogout() {
+  async doLogout() {
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-    AuthService.clearSession();
-    this.setState({ userId: null, view: 'landing', showLogout: false, speaking: null, split: false, welcome: false });
+    if (this._remoteUser) {
+      try {
+        const supabase = await this.supabaseClient();
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        this.toast('Could not sign out: ' + error.message);
+        return;
+      }
+    }
+    if (this._realtimeChannel && this._supabase) {
+      try {
+        await this._supabase.removeChannel(this._realtimeChannel);
+      } catch (error) {
+        console.warn('Could not close the Supabase live channel:', error.message);
+      }
+    }
+    this._realtimeChannel = null;
+    this._realtimePatientId = null;
+    this._remoteDoseLogs = null;
+    this._remoteDosePatientId = null;
+    this._dismissedAlertIds = new Set();
+    this._remoteUser = null;
+    this._remotePatient = null;
+    Store.del('mac.pending-pairing.v1', true);
+    DataSvc.clear();
+    this.setState({ userId: null, view: 'landing', showLogout: false, speaking: null, welcome: false, interactionWarnings: [], interactionError: '', interactionChecked: false });
     this.scrollTop();
     this.toast('You have been logged out.');
   }
 
   /* ----- doses ----- */
-  take(slotKey) {
+  async take(slotKey) {
     const u = this.user(); const p = this.patientOf(u);
     if (!p) return;
-    const data = DataSvc.ensure(p.id);
-    const now = Date.now(); const dk = dateKey(new Date(now));
+    const now = Date.now();
     const slot = SLOTS.find((s) => s.key === slotKey);
-    const st = slotStatus(data, dk, slot, now);
-    data.log[dk] = data.log[dk] || {};
-    data.log[dk][slotKey] = { status: 'taken', at: now, late: st.status === 'bad' };
-    data.alerts.forEach((a) => { if (a.date === dk && a.slot === slotKey && !a.resolved) { a.resolved = true; a.by = 'taken'; } });
-    DataSvc.save(p.id, data);
-    this.setState({ tick: now });
-    this.toast(st.status === 'bad' ? 'Thank you. Marked as taken (late). Your caregiver can see this.' : 'Marked as taken. Your caregiver can see this.');
-  }
-  ack(alertId) {
-    const u = this.user(); const p = this.patientOf(u);
-    if (!p) return;
-    const data = DataSvc.ensure(p.id);
-    data.alerts.forEach((a) => { if (a.id === alertId) { a.resolved = true; a.by = 'caregiver'; } });
-    DataSvc.save(p.id, data);
-    this.setState({ tick: Date.now() });
-    this.toast('Thank you. The alert is marked as handled.');
-  }
-  simulate() {
-    const u = this.user(); const p = this.patientOf(u);
-    if (!p) return;
-    const data = DataSvc.ensure(p.id);
-    const now = Date.now(); const dk = dateKey(new Date(now));
-    const withItems = SLOTS.filter((s) => medsFor(data, dk, s).length);
-    if (!withItems.length) { this.toast('Add a medicine first, then try again.'); return; }
-    let target = withItems.find((s) => { const st = slotStatus(data, dk, s, now).status; return st === 'up' || st === 'due'; });
-    if (!target) target = withItems[withItems.length - 1];
-    data.log[dk] = data.log[dk] || {};
-    data.log[dk][target.key] = { status: 'missed', at: now, simulated: true };
-    data.alerts = data.alerts.filter((a) => !(a.date === dk && a.slot === target.key));
-    data.alerts.push({ id: uid('al'), date: dk, slot: target.key, createdAt: now, resolved: false, simulated: true });
-    DataSvc.save(p.id, data);
-    this.setState({ tick: now });
-    this.toast('Demo: the ' + target.label.toLowerCase() + ' dose was missed. The caregiver has been alerted.');
-  }
-  resetDemo() {
-    const u = this.user(); const p = this.patientOf(u);
-    if (!p) return;
-    if (p.id === 'demo-patient') {
-      DataSvc.seedDemoData(p.id);
-    } else {
-      const data = DataSvc.ensure(p.id);
-      data.log = {}; data.alerts = [];
-      DataSvc.save(p.id, data);
+    if (!slot) return;
+    if (p.isRemote) {
+      try {
+        const supabase = await this.supabaseClient();
+        const timeZone = p.timezone || 'Asia/Kolkata';
+        const patientToday = dateKeyInZone(new Date(now), timeZone);
+        const start = zonedDateTimeIso(patientToday, { h: 0, min: 0 }, timeZone);
+        const end = zonedDateTimeIso(shiftDateKey(patientToday, 1), { h: 0, min: 0 }, timeZone);
+        const { data: updated, error } = await supabase
+          .from('dose_logs')
+          .update({ status: 'taken', taken_at: new Date(now).toISOString() })
+          .eq('patient_id', p.id)
+          .eq('slot', { m: 'morning', a: 'afternoon', n: 'night' }[slotKey])
+          .in('status', ['pending', 'missed'])
+          .gte('scheduled_for', start)
+          .lt('scheduled_for', end)
+          .select('id');
+        if (error) throw new Error('Could not record this dose: ' + error.message);
+        if (!updated || !updated.length) {
+          this.toast('There is no pending dose record for this time. Refresh the schedule and try again.');
+          return;
+        }
+        await this.refreshRemotePatientData(supabase, p.id);
+        this.toast('Marked as taken. Your caregiver will see the update live.');
+      } catch (error) {
+        this.toast(error.message || 'Could not save this dose confirmation.');
+      }
+      return;
     }
-    this.setState({ tick: Date.now(), speaking: null });
-    this.toast('Demo data has been reset.');
+    this.toast('Log in to record this dose in your database.');
   }
-  removeMed(id) {
+  async ack(alertId) {
+    const u = this.user(); const p = this.patientOf(u);
+    if (!p) return;
+    if (p.isRemote) {
+      try {
+        const supabase = await this.supabaseClient();
+        const { data: updated, error } = await supabase
+          .from('alerts')
+          .update({ read: true })
+          .eq('id', alertId)
+          .eq('patient_id', p.id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!updated) throw new Error('The alert was not found or you do not have permission to update it.');
+        this._dismissedAlertIds.add(alertId);
+        dismissLocally();
+        if (this.state.testAlertId === alertId) this.setState({ testAlertId: null });
+        this.toast('Alert marked as read.');
+      } catch (error) {
+        this.toast('Could not mark the alert as read: ' + (error.message || 'Unknown Supabase error.'));
+      }
+      return;
+    }
+    this.toast('Log in to update this alert in your database.');
+  }
+  async testMissedDose() {
+    if (this.state.testingMissedDose) return;
+    const user = this.user();
+    const patient = this.patientOf(user);
+    if (!user || !user.isRemote || !patient) {
+      this.toast('Log in to check overdue doses against your database.');
+      return;
+    }
+    this.setState({ testingMissedDose: true });
+    const previousIds = new Set((DataSvc.get(patient.id)?.alerts || []).map((alert) => alert.id));
+    try {
+      const result = await this.checkRemoteMissedDoses({ throwOnError: true });
+      if (!result) throw new Error('The overdue-dose check did not return a result. Please try again.');
+      let insertedAlertId = null;
+      if (!result.markedMissed) {
+        const supabase = await this.supabaseClient();
+        const { data: link, error: linkError } = await supabase
+          .from('caregiver_links')
+          .select('caregiver_id')
+          .eq('patient_id', patient.id)
+          .limit(1)
+          .maybeSingle();
+        if (linkError) throw new Error(linkError.message);
+        const alertRecipientId = link ? link.caregiver_id : (user.role === 'caregiver' ? user.id : patient.id);
+        const { data: inserted, error: insertError } = await supabase
+          .from('alerts')
+          .insert({
+            patient_id: patient.id,
+            caregiver_id: alertRecipientId,
+            type: 'missed_dose',
+            message: 'Test missed-dose alert — no overdue pending dose was found.',
+            read: false
+          })
+          .select('id')
+          .single();
+        if (insertError) throw new Error(insertError.message);
+        if (!inserted) throw new Error('Supabase did not return the saved test alert.');
+        insertedAlertId = inserted.id;
+        await this.refreshRemotePatientData(supabase, patient.id);
+      }
+
+      const freshAlerts = (DataSvc.get(patient.id)?.alerts || []).filter((alert) => !alert.resolved);
+      const newAlert = freshAlerts.find((alert) => alert.id === insertedAlertId) ||
+        freshAlerts.find((alert) => !previousIds.has(alert.id));
+      if (newAlert) this.setState({ testAlertId: newAlert.id });
+      if (!this.state.alertPrefs.browserOn) await this.playAlertChime();
+      this.toast(result.markedMissed
+        ? result.markedMissed + ' overdue dose' + (result.markedMissed === 1 ? ' was' : 's were') + ' marked missed. The live alert is now visible.'
+        : 'A test alert was saved to the live database and is visible on the dashboard.');
+    } catch (error) {
+      this.toast(error.message || 'Could not create or display the missed-dose alert.');
+    } finally {
+      this.setState({ testingMissedDose: false });
+    }
+  }
+  async removeMed(id) {
     const u = this.user(); const p = this.patientOf(u);
     if (!p || u.role !== 'patient') return;
     const data = DataSvc.ensure(p.id);
@@ -1992,19 +2435,98 @@ class Component extends DCLogic {
       this.toast('Press Remove again to take ' + m.name + ' off your list.');
       return;
     }
-    data.meds = data.meds.filter((x) => x.id !== id);
-    DataSvc.save(p.id, data);
-    this.setState({ rmId: null, tick: Date.now() });
-    this.toast(m.name + ' was removed.');
+    try {
+      const supabase = await this.supabaseClient();
+      const { error } = await supabase.from('medications')
+        .update({ is_active: false })
+        .eq('id', id)
+        .eq('patient_id', p.id);
+      if (error) throw new Error(error.message);
+      await this.refreshRemotePatientData(supabase, p.id);
+      this.setState({ rmId: null });
+      this.toast(m.name + ' was removed from your active medicines.');
+    } catch (error) {
+      this.toast('Could not remove this medicine: ' + error.message);
+    }
   }
-  toggleChannel(key) {
-    const u = this.user();
-    if (!u || u.role !== 'caregiver') return;
-    if (key === 'dashboard') { this.toast('The dashboard banner is always on.'); return; }
-    const ch = Object.assign({ dashboard: true, email: true, sms: true, whatsapp: false }, u.channels || {});
-    ch[key] = !ch[key];
-    AuthService.updateUser(u.id, { channels: ch });
-    this.setState({ tick: Date.now() });
+  async toggleAlertSetting(key) {
+    const prefs = Object.assign({}, this.state.alertPrefs);
+    if (key === 'browserOn') {
+      if (prefs.browserOn) {
+        prefs.browserOn = false;
+        Store.set('mac.alert-prefs.v1', prefs);
+        this.setState({ alertPrefs: prefs });
+        return;
+      }
+
+      let permissionRequest = null;
+      if (typeof Notification !== 'undefined') {
+        try {
+          permissionRequest = Notification.requestPermission();
+        } catch (error) {
+          permissionRequest = Promise.reject(error);
+        }
+      }
+      const chime = this.playAlertChime();
+      let permission = 'unsupported';
+      if (permissionRequest) {
+        try {
+          permission = await permissionRequest;
+        } catch (error) {
+          console.warn('Notification permission request failed:', error.message);
+          permission = Notification.permission;
+        }
+      }
+      await chime;
+      prefs.browserOn = typeof Notification === 'undefined' || permission === 'granted';
+      Store.set('mac.alert-prefs.v1', prefs);
+      this.setState({ alertPrefs: prefs });
+      if (!prefs.browserOn && permission === 'denied') {
+        this.toast('Notifications are blocked in the browser. Allow them in the address bar to enable desktop alerts.');
+      }
+      return;
+    }
+    prefs[key] = !prefs[key];
+    Store.set('mac.alert-prefs.v1', prefs);
+    this.setState({ alertPrefs: prefs });
+  }
+  playAlertNotification(alert) {
+    if (!this.state.alertPrefs.browserOn) return;
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        new Notification('Medication reminder', { body: alert.message || 'A dose needs attention.' });
+      } catch (error) {
+        console.warn('Could not show the desktop medication alert:', error.message);
+      }
+    }
+    this.playAlertChime();
+  }
+  playAlertChime() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return Promise.resolve(false);
+      if (!this._alertAudioContext) this._alertAudioContext = new AudioContext();
+      const context = this._alertAudioContext;
+      const play = () => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.35);
+        oscillator.connect(gain); gain.connect(context.destination);
+        oscillator.start(); oscillator.stop(context.currentTime + 0.36);
+        return true;
+      };
+      return (context.state === 'suspended' ? context.resume().then(play) : Promise.resolve(play()))
+        .catch((error) => {
+          console.warn('Could not play the browser alert sound:', error.message);
+          return false;
+        });
+    } catch (error) {
+      console.warn('Could not play the browser alert sound:', error.message);
+      return Promise.resolve(false);
+    }
   }
 
   /* ----- sharing ----- */
@@ -2054,82 +2576,676 @@ class Component extends DCLogic {
   newRow(r) {
     this._rid += 1;
     r = r || {};
-    return { id: 'r' + this._rid, name: r.name || '', strength: r.strength || '', timing: r.timing || '', food: r.food || 'After food', low: !!r.low, err: '' };
+    const scannedSlots = Array.isArray(r.slots)
+      ? r.slots
+      : Array.isArray(r.schedule_slots)
+        ? r.schedule_slots
+        : null;
+    const hasMealTiming = Object.prototype.hasOwnProperty.call(r, 'meal_timing');
+    return {
+      id: 'r' + this._rid,
+      name: r.name || '',
+      salt: r.salt || r.generic_salt || '',
+      strength: r.strength || r.dosage || '',
+      timing: r.timing || (scannedSlots && scannedSlots.length ? timingFromSlots(scannedSlots) : ''),
+      food: hasMealTiming ? String(r.meal_timing || '') : (r.food || 'After food'),
+      durationDays: r.duration_days === null || r.duration_days === undefined ? '' : String(r.duration_days),
+      notes: r.notes || '',
+      allowUnscheduled: !!scannedSlots || !!r.allowUnscheduled,
+      savedMedicationId: r.savedMedicationId || null,
+      low: !!r.low,
+      err: ''
+    };
   }
   setScan(patch) { this.setState({ scan: Object.assign({}, this.state.scan, patch) }); }
   clearTimers() { this._timers.forEach(clearTimeout); this._timers = []; }
-  openScan() { this.clearTimers(); this.setState({ scan: { open: true, step: 'choose', slow: this.state.scan.slow, source: '', sampleId: '', preview: '', rows: [], note: '', formErr: '', stage: 0, stuck: false } }); }
+  openScan() { this._scanRequestId += 1; this._scanInteractionRequestId += 1; this._lastScanInput = null; this.clearTimers(); this.setState({ scan: { open: true, step: 'choose', source: '', preview: '', rows: [], note: '', error: '', formErr: '', interactionWarnings: [], interactionError: '', interactionChecked: false, stage: 0, saving: false, autoSaved: false, savedMedicines: [], savedSummary: '' } }); }
   openManual() {
+    this._scanRequestId += 1;
     this.clearTimers();
-    this.setState({ scan: { open: true, step: 'review', slow: false, source: 'manual', sampleId: '', preview: '', rows: [this.newRow()], note: '', formErr: '', stage: 0, stuck: false } });
+    const rows = [this.newRow()];
+    this.setState({ scan: { open: true, step: 'review', source: 'manual', preview: '', rows: rows, note: '', error: '', formErr: '', interactionWarnings: [], interactionError: '', interactionChecked: false, stage: 0, saving: false, autoSaved: false, savedMedicines: [], savedSummary: '' } });
+    this.refreshScanInteractions(rows);
   }
-  closeScan() { this.clearTimers(); this.setState({ scan: Object.assign({}, this.state.scan, { open: false }) }); }
-  startRead(input) {
+  closeScan() { this._scanRequestId += 1; this._scanInteractionRequestId += 1; clearTimeout(this._scanInteractionTimer); this.clearTimers(); this.setState({ scan: Object.assign({}, this.state.scan, { open: false }) }); }
+  async startRead(input) {
+    const requestId = ++this._scanRequestId;
     this.clearTimers();
-    const slow = this.state.scan.slow;
-    this.setScan({ step: 'reading', stage: 0, stuck: false, source: input.kind, sampleId: input.sample ? input.sample.id : '', preview: input.preview || '', formErr: '' });
+    this._lastScanInput = input;
+    this.setScan({ step: 'reading', stage: 0, source: 'file', preview: input.preview || '', formErr: '', error: '' });
     this._timers.push(setTimeout(() => this.setScan({ stage: 1 }), 600));
-    if (!slow) this._timers.push(setTimeout(() => this.setScan({ stage: 2 }), 1200));
-    else this._timers.push(setTimeout(() => this.setScan({ stuck: true }), 1700));
-    OcrService.read(input, { slow: slow }).then((res) => {
+    this._timers.push(setTimeout(() => this.setScan({ stage: 2 }), 1200));
+
+    try {
+      const response = await fetch('/api/scan-prescription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageDataUrl: input.imageDataUrl,
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Prescription scanning failed.');
       this.clearTimers();
-      if (!this.state.scan.open) return;
-      if (res.manual) {
+      if (requestId !== this._scanRequestId || !this.state.scan.open) return;
+      if (!Array.isArray(result.medications)) {
+        throw new Error('The scanner returned an invalid medication list. Please try the photo again.');
+      }
+      const seen = new Set();
+      const rows = result.medications.map((medicine) => this.newRow({
+        name: medicine.name,
+        dosage: medicine.dosage,
+        slots: medicine.slots,
+        meal_timing: medicine.meal_timing,
+        duration_days: medicine.duration_days,
+        notes: medicine.notes
+      })).filter((row) => {
+        const key = normalizedMedicineKey(row, slotsFromTiming(row.timing));
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (!rows.length) {
+        throw new Error('No medicine names could be read from this image. Try a clearer photo.');
+      }
+
+      const user = this.user();
+      const patient = this.patientOf(user);
+      if (!user || !user.isRemote || !patient || user.role !== 'patient') {
+        throw new Error('Log in as a patient before scanning a prescription.');
+      }
+      this.setScan({ stage: 3, rows: rows, note: 'Reading complete. Saving the medicines to your live list…' });
+      let saveResult;
+      try {
+        const supabase = await this.supabaseClient();
+        await this.loadRemoteMeds(supabase, patient.id);
+        saveResult = await this.persistScannedPrescription(supabase, patient, rows);
+      } catch (saveError) {
+        if (requestId !== this._scanRequestId || !this.state.scan.open) return;
         this.setScan({
-          step: 'review', rows: [this.newRow()], stage: 3,
-          note: 'This demo does not read photos automatically. Please type the lines you see in your photo. With a scanning service connected, this step fills in for you.'
+          step: 'review',
+          rows: rows,
+          stage: 3,
+          autoSaved: false,
+          interactionWarnings: [],
+          interactionError: '',
+          interactionChecked: false,
+          note: 'The medicine names were read, but automatic saving did not finish. You can review the fields and retry.',
+          formErr: saveError.message || 'Could not automatically save the scanned medicines.'
         });
+        this.refreshScanInteractions(rows);
         return;
       }
-      const rows = res.sample.rows.map((r) => this.newRow(r));
+
+      let refreshError = '';
+      try {
+        const supabase = await this.supabaseClient();
+        await this.refreshRemotePatientData(supabase, patient.id);
+      } catch (error) {
+        refreshError = error.message || 'Could not refresh today’s schedule.';
+        console.error('Scanned medicines were saved, but dashboard refresh failed:', refreshError);
+      }
+      if (requestId !== this._scanRequestId || !this.state.scan.open) return;
+      const savedRows = rows.map((row, index) => Object.assign({}, row, {
+        salt: saveResult.salts[index],
+        savedMedicationId: saveResult.medicationIds[index]
+      }));
+      const unscheduledCount = rows.filter((row) => slotsFromTiming(row.timing).length === 0).length;
+      const savedSummary = saveResult.addedCount
+        ? saveResult.addedCount + ' medicine' + (saveResult.addedCount === 1 ? ' was' : 's were') + ' added to your live list.'
+        : 'These medicines were already on your active list; today’s missing reminders were added if needed.';
+      const reminderSummary = unscheduledCount
+        ? ' ' + unscheduledCount + ' medicine' + (unscheduledCount === 1 ? ' has' : 's have') + ' no fixed time, so no dose reminder was created for it.'
+        : ' Today’s schedule is updated.';
       this.setScan({
-        step: 'review', rows: rows, stage: 3,
-        note: res.fallback
-          ? 'The scanning service did not answer in time, so we opened the saved copy of this sample. Please still check every line.'
-          : 'Here is what we read. Any line marked in amber was hard to read, so please check it.'
+        step: 'saved',
+        rows: savedRows,
+        autoSaved: true,
+        savedMedicines: saveResult.entries,
+        savedSummary: savedSummary + reminderSummary + (refreshError ? ' The database saved successfully, but the dashboard could not refresh: ' + refreshError : '')
       });
-    });
+      if (refreshError) this.toast('The scanned medicines were saved, but the dashboard did not refresh: ' + refreshError);
+    } catch (error) {
+      this.clearTimers();
+      if (requestId !== this._scanRequestId || !this.state.scan.open) return;
+      this.setScan({
+        step: 'error',
+        error: error.message || 'The photo could not be scanned. Please try again or enter the medicine details manually.',
+        interactionWarnings: [],
+        interactionError: ''
+      });
+    }
   }
-  onFile(e) {
-    const f = e && e.target && e.target.files && e.target.files[0];
+  async compressPrescriptionImage(file) {
+    const maxInputBytes = 20 * 1024 * 1024;
+    const maxOutputBytes = 3 * 1024 * 1024;
+    if (file.size > maxInputBytes) throw new Error('Choose a photo smaller than 20 MB.');
+
+    const extension = String(file.name || '').toLowerCase().split('.').pop();
+    const extensionMimeTypes = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      heic: 'image/heic',
+      heif: 'image/heif',
+      pdf: 'application/pdf'
+    };
+    const inferredMimeType = extensionMimeTypes[extension] || '';
+    const fileMimeType = String(file.type || '').toLowerCase();
+    const mimeType = !fileMimeType || fileMimeType === 'application/octet-stream'
+      ? (inferredMimeType || fileMimeType)
+      : fileMimeType;
+    const supportedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
+    if (!supportedMimeTypes.includes(mimeType)) {
+      throw new Error('Choose a JPEG, PNG, WebP, HEIC, HEIF, or PDF prescription file.');
+    }
+
+    const readRawFile = async () => {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the prescription file.'));
+        reader.readAsDataURL(file);
+      });
+      const comma = dataUrl.indexOf(',');
+      if (comma < 0) throw new Error('Could not read the prescription file.');
+      const imageDataUrl = 'data:' + mimeType + ';base64,' + dataUrl.slice(comma + 1);
+      return {
+        preview: '',
+        imageDataUrl,
+        mimeType
+      };
+    };
+
+    if (['heic', 'heif', 'pdf'].includes(extension) ||
+        !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+      return readRawFile();
+    }
+
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+      let scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('This browser could not prepare the photo.');
+
+      for (let attempt = 0; attempt < 6; attempt++) {
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const quality = Math.max(0.55, 0.84 - attempt * 0.06);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if (!blob) throw new Error('This browser could not compress the photo.');
+        if (blob.size <= maxOutputBytes) {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('Could not read the compressed photo.'));
+            reader.readAsDataURL(blob);
+          });
+          return {
+            preview: dataUrl,
+            imageDataUrl: dataUrl,
+            mimeType: 'image/jpeg'
+          };
+        }
+        scale *= 0.78;
+      }
+      throw new Error('Could not compress this photo enough. Try a smaller or clearer image.');
+    } catch (error) {
+      console.warn('Could not decode or compress the prescription image; sending the original file.');
+      return readRawFile();
+    } finally {
+      if (bitmap) bitmap.close();
+    }
+  }
+  async onFile(e) {
+    const input = e && e.target;
+    const f = input && input.files && input.files[0];
     if (!f) return;
-    if (!/^image\//.test(f.type)) { this.toast('Please choose a photo, such as a JPG or PNG picture.'); return; }
-    const fr = new FileReader();
-    fr.onload = () => this.startRead({ kind: 'file', preview: String(fr.result || '') });
-    fr.onerror = () => this.startRead({ kind: 'file', preview: '' });
-    fr.readAsDataURL(f);
+    try {
+      this.setScan({ step: 'reading', stage: 0, note: '', formErr: '' });
+      const image = await this.compressPrescriptionImage(f);
+      await this.startRead(image);
+    } catch (error) {
+      this.setScan({ step: 'error', preview: '', error: error.message || 'Could not prepare that photo. Please try another image.' });
+    } finally {
+      if (input) input.value = '';
+    }
+  }
+  retryScan() {
+    if (this._lastScanInput) return this.startRead(this._lastScanInput);
+    this.setScan({ step: 'choose', error: '' });
   }
   editRow(id, patch) {
     const rows = this.state.scan.rows.map((r) => (r.id === id ? Object.assign({}, r, patch, { err: '' }) : r));
-    this.setScan({ rows: rows, formErr: '' });
+    this.setScan({ rows: rows, formErr: '', interactionChecked: false, interactionError: '' });
+    this.refreshScanInteractions(rows);
   }
-  removeRow(id) { this.setScan({ rows: this.state.scan.rows.filter((r) => r.id !== id) }); }
-  addRow() { this.setScan({ rows: this.state.scan.rows.concat([this.newRow()]) }); }
-  saveScan() {
+  toggleRowSlot(id, slot) {
+    const row = this.state.scan.rows.find((item) => item.id === id);
+    const timing = parseTiming(row && row.timing) || { m: false, a: false, n: false };
+    const key = slot === 'morning' ? 'm' : slot === 'afternoon' ? 'a' : 'n';
+    timing[key] = !timing[key];
+    this.editRow(id, { timing: timing.m || timing.a || timing.n ? timingString(timing) : '' });
+  }
+  removeRow(id) {
+    const rows = this.state.scan.rows.filter((r) => r.id !== id);
+    this.setScan({ rows: rows, interactionChecked: false, interactionError: '' });
+    this.refreshScanInteractions(rows);
+  }
+  addRow() {
+    const rows = this.state.scan.rows.concat([this.newRow()]);
+    this.setScan({ rows: rows, interactionChecked: false, interactionError: '' });
+    this.refreshScanInteractions(rows);
+  }
+  async persistScannedPrescription(supabase, patient, rows) {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw new Error('Could not verify your Supabase session: ' + sessionError.message);
+    if (!sessionData.session || sessionData.session.user.id !== patient.id) {
+      throw new Error('Log in with your Supabase account before saving health data.');
+    }
+
+    const activeMeds = DataSvc.ensure(patient.id).meds;
+    const keyToId = new Map();
+    const activeMedById = new Map(activeMeds.map((medication) => [medication.id, medication]));
+    activeMeds.forEach((medication) => {
+      const slots = ['morning', 'afternoon', 'night'].filter((slot) => {
+        const key = { morning: 'm', afternoon: 'a', night: 'n' }[slot];
+        return !!(medication.t && medication.t[key]);
+      });
+      const key = normalizedMedicineKey(medication, slots);
+      if (!keyToId.has(key)) keyToId.set(key, medication.id);
+    });
+
+    const newByKey = new Map();
+    rows.forEach((row) => {
+      const key = normalizedMedicineKey(row, slotsFromTiming(row.timing));
+      if (!keyToId.has(key) && !newByKey.has(key)) newByKey.set(key, row);
+    });
+    const newKeys = [...newByKey.keys()];
+    const medicationRows = newKeys.map((key) => {
+      const row = newByKey.get(key);
+      return {
+        patient_id: patient.id,
+        brand_name: row.name.trim(),
+        generic_salt: row.salt.trim() || null,
+        dosage: row.strength.trim(),
+        schedule_slots: slotsFromTiming(row.timing),
+        instructions: medicationInstructionText(row),
+        source: 'scan'
+      };
+    });
+
+    let insertedMeds = [];
+    if (medicationRows.length) {
+      const { data, error } = await supabase
+        .from('medications')
+        .insert(medicationRows)
+        .select('id');
+      if (error) throw new Error('Could not save scanned medicines: ' + error.message);
+      insertedMeds = data || [];
+      if (insertedMeds.length !== newKeys.length) {
+        if (insertedMeds.length) {
+          const { error: rollbackError } = await supabase.from('medications')
+            .delete()
+            .in('id', insertedMeds.map((item) => item.id))
+            .eq('patient_id', patient.id);
+          if (rollbackError) throw new Error('Some scanned medicines may remain because rollback failed: ' + rollbackError.message);
+        }
+        throw new Error('Supabase did not return every saved medicine. Please verify the medication list.');
+      }
+      newKeys.forEach((key, index) => keyToId.set(key, insertedMeds[index].id));
+    }
+
+    const medicationIds = rows.map((row) => keyToId.get(normalizedMedicineKey(row, slotsFromTiming(row.timing))));
+    const uniqueMedicationIds = [...new Set(medicationIds)];
+    if (medicationIds.some((id) => !id)) {
+      await rollbackNewMeds();
+      throw new Error('Supabase did not return every saved medicine. Please verify the medication list.');
+    }
+    const rollbackNewMeds = async () => {
+      if (!insertedMeds.length) return;
+      const { error } = await supabase.from('medications')
+        .delete()
+        .in('id', insertedMeds.map((item) => item.id))
+        .eq('patient_id', patient.id);
+      if (error) throw new Error('Some scanned medicines may remain because rollback failed: ' + error.message);
+    };
+
+    const timeZone = patient.timezone || 'Asia/Kolkata';
+    const today = dateKeyInZone(new Date(), timeZone);
+    const start = zonedDateTimeIso(today, { h: 0, min: 0 }, timeZone);
+    const end = zonedDateTimeIso(shiftDateKey(today, 1), { h: 0, min: 0 }, timeZone);
+    const { data: existingLogs, error: logsReadError } = await supabase
+      .from('dose_logs')
+      .select('medication_id,slot')
+      .eq('patient_id', patient.id)
+      .in('medication_id', uniqueMedicationIds)
+      .gte('scheduled_for', start)
+      .lt('scheduled_for', end);
+    if (logsReadError) {
+      await rollbackNewMeds();
+      throw new Error('Could not check today’s dose reminders: ' + logsReadError.message);
+    }
+
+    const doseKeys = new Set((existingLogs || []).map((dose) => dose.medication_id + '|' + dose.slot));
+    const plannedDoseKeys = new Set();
+    const doseRows = [];
+    rows.forEach((row, index) => {
+      const medicationId = medicationIds[index];
+      slotsFromTiming(row.timing).forEach((slotName) => {
+        const doseKey = medicationId + '|' + slotName;
+        if (doseKeys.has(doseKey) || plannedDoseKeys.has(doseKey)) return;
+        const slot = SLOTS.find((item) => item.key === { morning: 'm', afternoon: 'a', night: 'n' }[slotName]);
+        if (!slot) return;
+        plannedDoseKeys.add(doseKey);
+        doseRows.push({
+          medication_id: medicationId,
+          patient_id: patient.id,
+          slot: slotName,
+          scheduled_for: zonedDateTimeIso(today, slot, timeZone)
+        });
+      });
+    });
+    if (doseRows.length) {
+      const { error } = await supabase.from('dose_logs').insert(doseRows);
+      if (error) {
+        await rollbackNewMeds();
+        throw new Error('Could not create today’s dose reminders: ' + error.message);
+      }
+    }
+
+    return {
+      medicationIds,
+      salts: medicationIds.map((id, index) => rows[index].salt || (activeMedById.get(id) && activeMedById.get(id).salt) || ''),
+      addedCount: newKeys.length,
+      entries: rows.map((row, index) => ({
+        name: row.name,
+        status: newKeys.includes(normalizedMedicineKey(row, slotsFromTiming(row.timing)))
+          ? 'Added to your live list'
+          : 'Already on your active list',
+        medicationId: medicationIds[index]
+      }))
+    };
+  }
+  async persistPrescription(supabase, patient, rows, source) {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw new Error('Could not verify your Supabase session: ' + sessionError.message);
+    if (!sessionData.session || sessionData.session.user.id !== patient.id) {
+      throw new Error('Log in with your Supabase account before saving health data.');
+    }
+    const timeZone = patient.timezone || 'Asia/Kolkata';
+    const today = dateKeyInZone(new Date(), timeZone);
+    const plannedDoses = rows.map((row) => slotsFromTiming(row.timing).map((slotName) => {
+      const slotKey = { morning: 'm', afternoon: 'a', night: 'n' }[slotName];
+      const slot = SLOTS.find((item) => item.key === slotKey);
+      if (!slot) throw new Error('The confirmed schedule contains an unsupported dose time.');
+      return { slot: slotName, scheduled_for: zonedDateTimeIso(today, slot, timeZone) };
+    }));
+
+    const medicationRows = rows.map((row) => ({
+      patient_id: patient.id,
+      brand_name: row.name.trim(),
+      generic_salt: row.salt.trim() || null,
+      dosage: row.strength.trim(),
+      schedule_slots: slotsFromTiming(row.timing),
+      instructions: medicationInstructionText(row),
+      source: source === 'manual' ? 'manual' : 'scan'
+    }));
+    const { data: insertedMeds, error: medicationError } = await supabase
+      .from('medications')
+      .insert(medicationRows)
+      .select('id,schedule_slots');
+    if (medicationError) throw new Error('Could not save medicines: ' + medicationError.message);
+
+    const doseRows = (insertedMeds || []).flatMap((medication, index) =>
+      (plannedDoses[index] || []).map((dose) => ({
+          medication_id: medication.id,
+          patient_id: patient.id,
+          slot: dose.slot,
+          scheduled_for: dose.scheduled_for
+      }))
+    );
+
+    if (!insertedMeds || insertedMeds.length !== rows.length) {
+      if (insertedMeds && insertedMeds.length) {
+        const { error: rollbackError } = await supabase
+          .from('medications')
+          .delete()
+          .in('id', insertedMeds.map((item) => item.id))
+          .eq('patient_id', patient.id);
+        if (rollbackError) throw new Error('Some medicine records may remain because rollback failed. Please check your Supabase records.');
+      }
+      throw new Error('Supabase did not return every saved medicine. Please verify the medication records before retrying.');
+    }
+
+    if (doseRows.length) {
+      const { error: doseError } = await supabase.from('dose_logs').insert(doseRows);
+      if (doseError) {
+        const { error: rollbackError } = await supabase
+          .from('medications')
+          .delete()
+          .in('id', insertedMeds.map((item) => item.id))
+          .eq('patient_id', patient.id);
+        if (rollbackError) {
+          throw new Error('Dose reminders failed to save, and the medicine rollback also failed. Please check your Supabase records.');
+        }
+        throw new Error('Dose reminders could not be saved; the medicine entries were rolled back: ' + doseError.message);
+      }
+    }
+
+  }
+  async persistScannedCorrections(supabase, patient, rows) {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw new Error('Could not verify your Supabase session: ' + sessionError.message);
+    if (!sessionData.session || sessionData.session.user.id !== patient.id) {
+      throw new Error('Log in with your Supabase account before saving health data.');
+    }
+
+    const ids = rows.map((row) => row.savedMedicationId);
+    if (ids.some((id) => !id) || new Set(ids).size !== ids.length) {
+      throw new Error('The saved medicine references are incomplete. Close the scanner and refresh the dashboard.');
+    }
+    const { data: oldMeds, error: medsReadError } = await supabase
+      .from('medications')
+      .select('id,brand_name,generic_salt,dosage,schedule_slots,instructions')
+      .eq('patient_id', patient.id)
+      .in('id', ids);
+    if (medsReadError) throw new Error('Could not load the saved medicines for correction: ' + medsReadError.message);
+    if (!oldMeds || oldMeds.length !== ids.length) {
+      throw new Error('One or more saved medicines could not be found. Refresh the dashboard and try again.');
+    }
+
+    const oldById = new Map(oldMeds.map((medication) => [medication.id, medication]));
+    const updates = rows.map((row) => {
+      const old = oldById.get(row.savedMedicationId);
+      if (!old) throw new Error('A saved medicine could not be found. Refresh the dashboard and try again.');
+      return {
+        row,
+        old,
+        values: {
+          brand_name: row.name.trim(),
+          generic_salt: row.salt.trim() || null,
+          dosage: row.strength.trim(),
+          schedule_slots: slotsFromTiming(row.timing),
+          instructions: medicationInstructionText(row)
+        }
+      };
+    });
+    const changedScheduleIds = updates.filter(({ old, values }) =>
+      [...(old.schedule_slots || [])].sort().join(',') !== [...values.schedule_slots].sort().join(',')
+    ).map(({ old }) => old.id);
+
+    const timeZone = patient.timezone || 'Asia/Kolkata';
+    const today = dateKeyInZone(new Date(), timeZone);
+    const start = zonedDateTimeIso(today, { h: 0, min: 0 }, timeZone);
+    const end = zonedDateTimeIso(shiftDateKey(today, 1), { h: 0, min: 0 }, timeZone);
+    const { data: todayLogs, error: logsReadError } = await supabase
+      .from('dose_logs')
+      .select('id,medication_id,patient_id,slot,scheduled_for,status')
+      .eq('patient_id', patient.id)
+      .in('medication_id', changedScheduleIds.length ? changedScheduleIds : ids)
+      .gte('scheduled_for', start)
+      .lt('scheduled_for', end);
+    if (logsReadError) throw new Error('Could not load today’s reminders for correction: ' + logsReadError.message);
+
+    const changedIds = new Set(changedScheduleIds);
+    const pendingToRestore = (todayLogs || []).filter((dose) =>
+      changedIds.has(dose.medication_id) && dose.status === 'pending'
+    );
+    if (pendingToRestore.length) {
+      const { data: deleted, error } = await supabase.from('dose_logs')
+        .delete()
+        .in('id', pendingToRestore.map((dose) => dose.id))
+        .eq('patient_id', patient.id)
+        .eq('status', 'pending')
+        .select('id');
+      if (error) {
+        throw new Error('Could not replace today’s pending reminders. A patient-owned pending dose_logs delete policy may be required: ' + error.message);
+      }
+      if (!deleted || deleted.length !== pendingToRestore.length) {
+        throw new Error('Could not replace all pending reminders. Verify the dose_logs delete policy and retry.');
+      }
+    }
+
+    const updatedIds = [];
+    const restorePending = async () => {
+      if (!pendingToRestore.length) return '';
+      const { error } = await supabase.from('dose_logs').insert(pendingToRestore);
+      return error ? error.message : '';
+    };
+    const rollbackMedicationUpdates = async () => {
+      const failures = [];
+      for (const id of updatedIds.slice().reverse()) {
+        const old = oldById.get(id);
+        const { error } = await supabase.from('medications')
+          .update({
+            brand_name: old.brand_name,
+            generic_salt: old.generic_salt,
+            dosage: old.dosage,
+            schedule_slots: old.schedule_slots,
+            instructions: old.instructions
+          })
+          .eq('id', id)
+          .eq('patient_id', patient.id);
+        if (error) failures.push(error.message);
+      }
+      const restoreError = await restorePending();
+      if (restoreError) failures.push(restoreError);
+      return failures;
+    };
+
+    for (const { old, values } of updates) {
+      const { data: updated, error } = await supabase.from('medications')
+        .update(values)
+        .eq('id', old.id)
+        .eq('patient_id', patient.id)
+        .select('id')
+        .maybeSingle();
+      if (error || !updated) {
+        const rollbackErrors = await rollbackMedicationUpdates();
+        const message = error ? error.message : 'The saved medicine was not updated.';
+        throw new Error('Could not save your correction: ' + message +
+          (rollbackErrors.length ? ' Rollback issues: ' + rollbackErrors.join('; ') : ''));
+      }
+      updatedIds.push(old.id);
+    }
+
+    const preservedDoseKeys = new Set((todayLogs || [])
+      .filter((dose) => dose.status !== 'pending')
+      .map((dose) => dose.medication_id + '|' + dose.slot));
+    const replacementDoseKeys = new Set();
+    const replacementDoseRows = [];
+    updates.forEach(({ old, values }) => {
+      if (!changedIds.has(old.id)) return;
+      values.schedule_slots.forEach((slotName) => {
+        const doseKey = old.id + '|' + slotName;
+        if (preservedDoseKeys.has(doseKey) || replacementDoseKeys.has(doseKey)) return;
+        const slot = SLOTS.find((item) => item.key === { morning: 'm', afternoon: 'a', night: 'n' }[slotName]);
+        if (!slot) return;
+        replacementDoseKeys.add(doseKey);
+        replacementDoseRows.push({
+          medication_id: old.id,
+          patient_id: patient.id,
+          slot: slotName,
+          scheduled_for: zonedDateTimeIso(today, slot, timeZone)
+        });
+      });
+    });
+    if (replacementDoseRows.length) {
+      const { error } = await supabase.from('dose_logs').insert(replacementDoseRows);
+      if (error) {
+        const rollbackErrors = await rollbackMedicationUpdates();
+        throw new Error('Could not create corrected dose reminders: ' + error.message +
+          (rollbackErrors.length ? ' Rollback issues: ' + rollbackErrors.join('; ') : ''));
+      }
+    }
+    return updates.map(({ row }) => ({
+      name: row.name,
+      status: 'Correction saved',
+      medicationId: row.savedMedicationId
+    }));
+  }
+  async saveScan() {
     const u = this.user(); const p = this.patientOf(u);
     if (!p || u.role !== 'patient') return;
-    const rows = this.state.scan.rows;
+    const scan = this.state.scan;
+    if (this._savingPrescription || scan.saving) return;
+    const rows = scan.rows;
     if (!rows.length) { this.setScan({ formErr: 'Please add at least one medicine, or press Close.' }); return; }
     let bad = false;
     const checked = rows.map((r) => {
       let err = '';
       if (!r.name.trim()) err = 'Please type the medicine name.';
-      else if (!parseTiming(r.timing)) err = 'Please enter the timing as three numbers, such as 1-0-1 (morning, afternoon, night).';
+      else if (!parseTiming(r.timing) &&
+          !(r.allowUnscheduled && (!String(r.timing || '').trim() || r.timing === '0-0-0'))) {
+        err = 'Please enter the timing as three numbers, such as 1-0-1 (morning, afternoon, night).';
+      }
       if (err) bad = true;
       return Object.assign({}, r, { err: err });
     });
     if (bad) { this.setScan({ rows: checked, formErr: 'Please fix the lines marked in red before saving.' }); return; }
-    const data = DataSvc.ensure(p.id);
-    const now = Date.now();
-    checked.forEach((r) => {
-      const e = findMed(r.name);
-      data.meds.push({ id: uid('m'), name: r.name.trim(), strength: r.strength.trim(), t: parseTiming(r.timing), food: r.food, salt: e ? e.salt : '', addedAt: now });
-    });
-    DataSvc.save(p.id, data);
-    const high = checkWarnings(data.meds).some((w) => w.cls === 'w-high');
-    this.clearTimers();
-    this.setState({ scan: Object.assign({}, this.state.scan, { open: false }), tick: now });
-    this.toast(high ? 'Saved. Please read the red warning and speak to your doctor or pharmacist.' : 'Saved. Reminders are set for the times you confirmed.');
+    this._savingPrescription = true;
+    this.setScan({ saving: true, formErr: '' });
+    try {
+      if (!u.isRemote) throw new Error('Log in before saving medicine details.');
+      const supabase = await this.supabaseClient();
+      if (scan.autoSaved) {
+        const savedMedicines = await this.persistScannedCorrections(supabase, p, checked);
+        let refreshError = '';
+        try {
+          await this.refreshRemotePatientData(supabase, p.id);
+        } catch (error) {
+          refreshError = error.message || 'Could not refresh today’s schedule.';
+          console.error('Corrected medicines were saved, but dashboard refresh failed:', refreshError);
+        }
+        const unscheduledCount = checked.filter((row) => slotsFromTiming(row.timing).length === 0).length;
+        this.setScan({
+          step: 'saved',
+          saving: false,
+          rows: checked,
+          savedMedicines,
+          savedSummary: 'Your corrections were saved to the live medication list.' +
+            (unscheduledCount ? ' No fixed dose reminders were created for ' + unscheduledCount + ' as-needed or unscheduled medicine' + (unscheduledCount === 1 ? '.' : 's.') : ' Today’s schedule is updated.') +
+            (refreshError ? ' The database saved successfully, but the dashboard could not refresh: ' + refreshError : '')
+        });
+        if (refreshError) this.toast('Your corrections were saved, but the dashboard did not refresh: ' + refreshError);
+      } else {
+        await this.persistPrescription(supabase, p, checked, scan.source);
+        await this.refreshRemotePatientData(supabase, p.id);
+        this.refreshDashboardInteractions(p.id);
+        this.clearTimers();
+        this.setState({ scan: Object.assign({}, this.state.scan, { open: false }), tick: Date.now() });
+        this.toast('Saved. Medicines and today’s dose reminders are set.');
+      }
+    } catch (error) {
+      this.setScan({ saving: false, formErr: error.message || 'Could not save this prescription. Please try again.' });
+    } finally {
+      this._savingPrescription = false;
+    }
   }
 
   /* ----- view model ----- */
@@ -2171,16 +3287,6 @@ class Component extends DCLogic {
       roleIcon: user && user.role === 'caregiver' ? '#i-users' : '#i-user'
     };
 
-    /* landing hero preview */
-    const hero = {
-      sync: S.heroTaken ? 'Caregiver Synced · Dose logged' : 'Caregiver Synced · On Track',
-      badge: S.heroTaken ? 'Taken' : 'Due now',
-      badgeCls: S.heroTaken ? 'badge-gold' : '',
-      btnCls: S.heroTaken ? 'btn-ok' : 'btn-navy',
-      taken: !!S.heroTaken,
-      btnLabel: S.heroTaken ? 'Taken. Well done.' : 'Mark as Taken',
-      toggle: () => this.setState({ heroTaken: !this.state.heroTaken })
-    };
     const motion = {
       calm: calm ? '1' : '0',
     };
@@ -2227,7 +3333,7 @@ class Component extends DCLogic {
         canTake: st.status === 'due' || st.status === 'bad' || st.status === 'up',
         isDone: st.status === 'ok',
         speaking: S.speaking === def.key,
-        speakLabel: S.speaking === def.key ? 'Stop reading' : 'Read aloud',
+        speakLabel: S.speaking === def.key ? 'Stop reading' : 'Listen / Read aloud',
         take: () => this.take(def.key),
         speak: () => this.speak(def.key, items, def.key)
       };
@@ -2252,7 +3358,7 @@ class Component extends DCLogic {
         has: true, done: false, icon: def.icon,
         kicker: st.status === 'bad' ? 'Overdue dose' : st.status === 'due' ? 'Due now' : 'Next dose',
         time: fmt12(new Date(T)), when: when, items: items,
-        speaking: S.speaking === 'next', speakLabel: S.speaking === 'next' ? 'Stop reading' : 'Read aloud',
+        speaking: S.speaking === 'next', speakLabel: S.speaking === 'next' ? 'Stop reading' : 'Listen / Read aloud',
         take: () => this.take(def.key),
         speak: () => this.speak('next', items, def.key)
       };
@@ -2262,20 +3368,27 @@ class Component extends DCLogic {
         kicker: anyMeds ? 'Today' : 'Welcome',
         time: anyMeds ? 'All done' : 'No medicines yet',
         when: anyMeds ? 'There is nothing more to take today.' : 'Scan a prescription below to set your reminders.',
-        items: [], speaking: false, speakLabel: 'Read aloud', take: () => {}, speak: () => {}
+        items: [], speaking: false, speakLabel: 'Listen / Read aloud', take: () => {}, speak: () => {}
       };
     }
 
     /* warnings, alerts, medicines */
-    const warnings = checkWarnings(data.meds);
-    const channelState = Object.assign({ dashboard: true, email: true, sms: true, whatsapp: false }, (user && user.channels) || {});
-    const sentVia = CHANNELS.filter((c) => channelState[c.key]).map((c) => c.label);
-    const alerts = isCare ? data.alerts.filter((al) => !al.resolved).map((al) => {
-      const def = SLOTS.find((s) => s.key === al.slot);
+    const warnings = (S.interactionChecked ? S.interactionWarnings : []).concat(
+      S.interactionError ? [{
+        cls: 'w-info',
+        icon: '#i-info',
+        title: 'Interaction checker unavailable',
+        msg: S.interactionError
+      }] : []
+    );
+    const alerts = (isCare || isPatient) ? data.alerts.filter((al) =>
+      !al.resolved && (S.alertPrefs.bannerOn || al.id === S.testAlertId || String(al.message || '').startsWith('Test missed-dose alert'))
+    ).map((al) => {
+      const def = SLOTS.find((s) => s.key === al.slot) || SLOTS[0];
       return {
-        title: pFirst + ' has not taken the ' + def.label.toLowerCase() + ' dose',
-        text: 'It was due at ' + fmt12(slotDate(al.date, def)) + '. More than ' + GRACE_MIN + ' minutes have passed.' + (al.simulated ? ' (Demo alert)' : ''),
-        meta: 'Alert sent: ' + joinNames(sentVia) + (channelState.email || channelState.sms || channelState.whatsapp ? ' (simulated in this demo).' : '.'),
+        title: al.title ? pFirst + ' · ' + al.title : pFirst + ' has not taken the ' + def.label.toLowerCase() + ' dose',
+        text: al.message || ('It was due at ' + fmt12(slotDate(al.date, def)) + '. More than ' + GRACE_MIN + ' minutes have passed.'),
+        meta: al.createdAt ? 'Alert created ' + clock(al.createdAt) : 'Missed-dose alert',
         ack: () => this.ack(al.id)
       };
     }) : [];
@@ -2315,6 +3428,20 @@ class Component extends DCLogic {
       summary: T + M === 0 ? 'Your 7-day record appears here once medicines are added.'
         : T + ' of ' + (T + M) + ' scheduled doses taken. ' + (M ? M + ' missed dose' + (M === 1 ? '' : 's') + ' shown in red.' : 'No doses missed. Wonderful.')
     };
+    const remoteDoseRows = isCare && patient && patient.isRemote &&
+      this._remoteDosePatientId === patient.id && Array.isArray(this._remoteDoseLogs)
+      ? this._remoteDoseLogs.filter((row) => row.status === 'taken' || row.status === 'missed')
+      : null;
+    const remoteTaken = remoteDoseRows ? remoteDoseRows.filter((row) => row.status === 'taken').length : 0;
+    const remoteMissed = remoteDoseRows ? remoteDoseRows.filter((row) => row.status === 'missed').length : 0;
+    const careAdherencePct = remoteDoseRows
+      ? (remoteTaken + remoteMissed ? Math.round(remoteTaken / (remoteTaken + remoteMissed) * 100) : 0)
+      : track.overall;
+    const careAdherenceText = remoteDoseRows
+      ? (remoteTaken + remoteMissed
+        ? remoteTaken + ' of ' + (remoteTaken + remoteMissed) + ' recorded doses were taken; ' + remoteMissed + ' were missed.'
+        : 'No completed doses are recorded in the last seven days.')
+      : track.summary;
 
     /* caregiver headline */
     const overdue = raw.filter((x) => x.st.status === 'bad');
@@ -2333,61 +3460,92 @@ class Component extends DCLogic {
       sub: isPatient ? 'Here is what to take today. One tap on Mark as Taken is all we need.' : 'You are following ' + (patient ? patient.name : 'a patient') + '. Everything below updates live.',
       code: user && user.code ? user.code : '',
       patientName: patient ? patient.name : 'Not linked', patientFirst: pFirst,
-      split: isCare && !!S.split, splitLabel: S.split ? 'Hide split screen' : 'Show split screen',
       careHeadline: careHeadline, careSub: careSub,
+      careAdherenceTitle: 'Dose completion',
+      careAdherenceText: careAdherenceText,
+      careAdherencePct: careAdherencePct,
       medsTitle: isPatient ? 'Your medicines' : pFirst + '\'s medicines',
       noMeds: !anyMeds
     };
 
     /* scan sheet */
     const sc = S.scan;
-    const sample = SAMPLES.find((x) => x.id === sc.sampleId) || null;
     const scanRows = sc.rows.map((r, i) => {
-      const t = parseTiming(r.timing); const e = findMed(r.name);
+      const t = parseTiming(r.timing);
       const chips = t ? SLOTS.filter((s) => t[s.key]).map((s) => ({ cls: '', icon: s.icon, label: s.label })) : [];
-      chips.push({ cls: e ? '' : 'off', icon: '#i-pill', label: e ? 'Generic: ' + e.salt : (r.name.trim() ? 'Generic salt not matched' : 'Generic salt shows here') });
+      chips.push({ cls: r.salt ? '' : 'off', icon: '#i-pill', label: r.salt ? 'Generic: ' + r.salt : (r.name.trim() ? 'Generic salt not matched' : 'Generic salt shows here') });
       return {
-        n: i + 1, cls: r.low ? 'low' : '', low: !!r.low, good: !r.low && sc.source === 'sample',
-        idName: 'rn-' + r.id, idStrength: 'rs-' + r.id, idTiming: 'rt-' + r.id,
-        name: r.name, strength: r.strength, timing: r.timing,
-        onName: (e2) => this.editRow(r.id, { name: e2.target.value, low: false }),
+        n: i + 1, cls: r.low ? 'low' : '', low: !!r.low, good: false,
+        idName: 'rn-' + r.id, idSalt: 'rg-' + r.id, idStrength: 'rs-' + r.id, idTiming: 'rt-' + r.id,
+        idDuration: 'rd-' + r.id, idNotes: 'rno-' + r.id,
+        name: r.name, salt: r.salt, strength: r.strength, timing: r.timing,
+        durationDays: r.durationDays, notes: r.notes,
+        onName: (e2) => {
+          this.editRow(r.id, { name: e2.target.value, low: false });
+        },
+        onSalt: (e2) => this.editRow(r.id, { salt: e2.target.value }),
         onStrength: (e2) => this.editRow(r.id, { strength: e2.target.value, low: false }),
         onTiming: (e2) => this.editRow(r.id, { timing: e2.target.value, low: false }),
+        onDuration: (e2) => this.editRow(r.id, { durationDays: e2.target.value }),
+        onNotes: (e2) => this.editRow(r.id, { notes: e2.target.value }),
+        slots: [
+          { key: 'morning', label: 'Morning', on: !!(t && t.m), toggle: () => this.toggleRowSlot(r.id, 'morning') },
+          { key: 'afternoon', label: 'Afternoon', on: !!(t && t.a), toggle: () => this.toggleRowSlot(r.id, 'afternoon') },
+          { key: 'night', label: 'Night', on: !!(t && t.n), toggle: () => this.toggleRowSlot(r.id, 'night') }
+        ],
         chips: chips, badTiming: !!r.timing.trim() && !t,
         foods: FOODS.map((f) => ({ label: f, on: r.food === f, pick: () => this.editRow(r.id, { food: f }) })),
-        err: r.err, removeLabel: 'Remove medicine ' + (i + 1),
+        err: r.err, canRemove: !sc.autoSaved, removeLabel: 'Remove medicine ' + (i + 1),
         remove: () => this.removeRow(r.id)
       };
     });
-    const stageLabels = ['Preparing the photo', sc.stuck ? 'Scanning service is slow. Using the saved copy.' : 'Reading the medicine names', 'Matching timings such as 1-0-1'];
+    const stageLabels = ['Preparing the photo', 'Reading the medicine names', 'Matching timings such as 1-0-1'];
     const sheetOpen = !!sc.open && isPatient;
     const scan = {
       open: () => this.openScan(), manual: () => this.openManual(), close: () => this.closeScan(),
       isOpen: sheetOpen,
       kicker: sc.source === 'manual' ? 'Add a medicine' : 'Prescription scan',
-      title: sc.step === 'choose' ? 'Choose a prescription' : sc.step === 'reading' ? 'Reading your prescription' : (sc.source === 'manual' ? 'Add a medicine' : 'Please check every line'),
-      lead: sc.step === 'choose' ? 'Pick a sample, or upload a photo. You will review everything before it is saved.'
+      title: sc.step === 'choose' ? 'Choose a prescription' : sc.step === 'reading' ? 'Reading your prescription' : sc.step === 'saved' ? 'Your medicines are ready' : (sc.source === 'manual' ? 'Add a medicine' : 'Please check every line'),
+      lead: sc.step === 'choose' ? 'Upload a photo to read and save medicines automatically, or enter medicine details manually. Scanned lines can be fixed afterward.'
         : sc.step === 'reading' ? 'This takes a few seconds.'
+        : sc.step === 'saved' ? 'The extracted medicines have been added to your live medication list.'
         : 'Fix anything that looks wrong. Handwriting is easy to misread, so you always have the final say.',
-      stepChoose: sc.step === 'choose', stepReading: sc.step === 'reading', stepReview: sc.step === 'review',
-      samples: SAMPLES.map((s) => ({
-        title: s.title, desc: s.desc, header: s.header, lines: s.lines.map((t) => ({ t: t })),
-        pick: () => this.startRead({ kind: 'sample', sample: s })
-      })),
+      stepChoose: sc.step === 'choose', stepReading: sc.step === 'reading', stepError: sc.step === 'error', stepReview: sc.step === 'review', stepSaved: sc.step === 'saved',
+      error: sc.error || '',
+      retry: () => this.retryScan(),
       onFile: (e2) => this.onFile(e2),
-      slow: !!sc.slow, toggleSlow: () => this.setScan({ slow: !this.state.scan.slow }),
       readingTitle: 'Reading the prescription…',
       stages: stageLabels.map((label, i) => ({ label: label, cls: i === sc.stage ? 'on' : '', vis: i < sc.stage ? '' : 'hid' })),
       note: sc.note,
-      isPaper: !!sample && sc.source === 'sample', paperHeader: sample ? sample.header : '',
-      paperLines: sample ? sample.lines.map((t) => ({ t: t })) : [],
+      manualReview: sc.source === 'manual',
       preview: sc.source === 'file' ? sc.preview : '',
       rows: scanRows,
       addRow: () => this.addRow(),
-      warnings: checkWarnings(data.meds.concat(sc.rows.filter((r) => r.name.trim()).map((r) => ({ name: r.name })))),
+      canChangeLines: !sc.autoSaved,
+      savedMedicines: sc.savedMedicines || [],
+      savedSummary: sc.savedSummary || '',
+      editSaved: () => this.setScan({
+        step: 'review',
+        note: 'These medicines are already saved. Edit any field and choose Save corrections when finished.',
+        formErr: ''
+      }),
+      warnings: sc.interactionChecked
+        ? sc.interactionWarnings
+        : [],
+      interactionError: sc.interactionError || '',
       formErr: sc.formErr,
       save: () => this.saveScan(),
-      back: () => (sc.source === 'manual' ? this.closeScan() : this.setScan({ step: 'choose', formErr: '' }))
+      saving: !!sc.saving,
+      saveLabel: sc.saving ? 'Saving…' : sc.autoSaved ? 'Save corrections' : 'Confirm & Save Prescription',
+      reviewSavedNote: sc.autoSaved
+        ? 'These medicines are already saved. Saving here applies your corrections to the live list.'
+        : 'Nothing is saved until you press Confirm and Save. This website supports adherence and does not replace medical advice.',
+      backLabel: sc.autoSaved ? 'Back to confirmation' : 'Go back',
+      back: () => (sc.autoSaved
+        ? this.setScan({ step: 'saved', formErr: '' })
+        : sc.source === 'manual'
+          ? this.closeScan()
+          : this.setScan({ step: 'choose', formErr: '' }))
     };
 
     return {
@@ -2397,18 +3555,11 @@ class Component extends DCLogic {
         icon: S.theme === 'dark' ? '#i-sun' : '#i-moon',
         toggle: () => this.toggleTheme()
       },
-      fb: {
-        stars: [1, 2, 3, 4, 5].map((n) => ({ on: S.fbRate === n, cls: S.fbRate >= n ? 'on' : '', label: n + (n === 1 ? ' star' : ' stars'), pick: () => this.setState({ fbRate: n }) })),
-        name: S.fbName || '', text: S.fbText || '', onName: (e) => this.setState({ fbName: e.target.value }), onText: (e) => this.setState({ fbText: e.target.value }),
-        send: (e) => this.sendFb(e), disabled: !(S.fbRate && (S.fbText || '').trim()),
-        status: S.fbRate ? ((S.fbText || '').length + ' / 160') : 'Choose a star rating first.',
-        empty: !(S.fbNotes || []).length,
-        notes: (S.fbNotes || []).map((n) => ({ name: n.name, text: n.text, rating: n.rating, stars: Array.from({ length: n.rating }, (_, k) => ({ k: k })) }))
-      },
-      a: a, nav: nav, hero: hero, motion: motion, auth: auth, welcome: welcome,
-      v: { landing: view === 'landing', auth: view === 'create' || view === 'login', create: view === 'create', login: view === 'login', dash: view === 'dash' },
+      a: a, nav: nav, motion: motion, auth: auth, welcome: welcome,
+      v: { landing: view === 'landing', auth: view === 'create' || view === 'login' || view === 'otp', create: view === 'create', login: view === 'login', otp: view === 'otp', dash: view === 'dash' },
       cf: cfV, ce: S.ce || {}, lf: lfV, le: S.le || {},
-      goHome: () => this.goHome(), goLogin: () => this.goLogin(), goCreate: () => this.goCreate(), goAbout: () => this.goSection('about'), goFeedback: () => this.goSection('feedback'),
+      otp: S.otp || { message: '', token: '', error: '' },
+      goHome: () => this.goHome(), goLogin: () => this.goLogin(), goCreate: () => this.goCreate(), goAbout: () => this.goSection('about'),
       requestLogout: () => this.requestLogout(),
       pickPatient: () => this.setCf({ role: 'patient' }),
       pickCaregiver: () => this.setCf({ role: 'caregiver' }),
@@ -2424,13 +3575,37 @@ class Component extends DCLogic {
       toggleLPw: () => this.setLf({ show: !this.state.lf.show }),
       toggleRemember: () => this.setLf({ remember: !this.state.lf.remember }),
       submitLogin: (e) => this.submitLogin(e),
-      fillPatient: () => this.fillDemo('patient'), fillCaregiver: () => this.fillDemo('caregiver'),
-      d: d, alerts: alerts, warnings: warnings, slots: slots, next: next,
+      submitOtp: (e) => this.submitOtp(e),
+      onOtpToken: (e) => this.setState({ otp: Object.assign({}, this.state.otp, { token: e.target.value, error: '' }) }),
+      cancelOtp: () => this.cancelOtp(),
+      carePairCode: S.carePairCode || '',
+      onCarePairCode: (e) => this.setState({ carePairCode: e.target.value }),
+      linkCaregiver: () => this.linkCaregiver(),
+      d: Object.assign({}, d, { needsPairing: isCare && !patient }),
+      alerts: alerts, warnings: warnings, slots: slots, next: next,
       langs: LANGS.map((l) => ({ label: l.label, on: S.lang === l.id, pick: () => { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } this.setState({ lang: l.id, speaking: null }); } })),
       scan: scan, meds: meds, track: track,
       copySummary: () => this.copySummary(track),
-      channels: CHANNELS.map((c) => ({ label: c.label, on: !!channelState[c.key], toggle: () => this.toggleChannel(c.key) })),
-      simulate: () => this.simulate(), toggleSplit: () => this.setState({ split: !this.state.split }), resetDemo: () => this.resetDemo(),
+      settings: {
+        bannerOn: !!S.alertPrefs.bannerOn,
+        browserOn: !!S.alertPrefs.browserOn,
+        browserStatus: typeof Notification === 'undefined'
+          ? (S.alertPrefs.browserOn
+            ? 'Sound is enabled; desktop notifications are not supported in this browser.'
+            : 'Desktop notifications are not supported in this browser.')
+          : Notification.permission === 'denied'
+            ? 'Blocked in browser — allow notifications in the address bar.'
+            : S.alertPrefs.browserOn && Notification.permission === 'granted'
+              ? 'Enabled (Sound + Desktop active). If popups do not appear, check macOS System Settings > Notifications > Google Chrome.'
+              : Notification.permission === 'granted'
+                ? 'Notifications are allowed. Turn this on to enable sound and desktop alerts.'
+                : 'Turn this on to request desktop permission and play a confirmation sound.',
+        toggleBanner: () => this.toggleAlertSetting('bannerOn'),
+        toggleBrowser: () => this.toggleAlertSetting('browserOn')
+      },
+      testMissedDose: () => this.testMissedDose(),
+      testingMissedDose: !!S.testingMissedDose,
+      testMissedDoseLabel: S.testingMissedDose ? 'Checking overdue doses…' : 'Test Missed-Dose Alert',
       showLogout: !!S.showLogout && isPatient,
       stayLoggedIn: () => this.setState({ showLogout: false }), confirmLogout: () => this.doLogout(),
       toast: { has: !!S.toast, text: S.toast }
