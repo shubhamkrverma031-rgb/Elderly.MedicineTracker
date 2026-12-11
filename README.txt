@@ -1,6 +1,9 @@
 Medication Adherence Companion
 =============================
 
+Live deployment
+  https://elderly-medicinetracker.onrender.com/
+
 Start it (Mac)
   Requires Node.js 22 or newer.
   1. Install dependencies once: npm install
